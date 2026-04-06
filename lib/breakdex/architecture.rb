@@ -41,6 +41,11 @@ module Breakdex
     class MoveLibrary < Feature
       purpose "CRUD for breakdancing moves with video attachment"
 
+      semantics "The atomic unit of the app. A move is one breakdancing technique " \
+                "with a name, category, optional video, and a learning state tracked " \
+                "by FSRS. Everything else — combos, reviews, flow graph — depends " \
+                "on moves existing first."
+
       depends_on   :moves_dao, :video_service, :native_video_import_plugin
       reads_from   :moves_table, :fsrs_cards_table, :combos_table
       writes_to    :moves_table
@@ -56,6 +61,68 @@ module Breakdex
 
       safe_change  "UI layout changes in move_list_screen are isolated — no other screen imports it"
       failure_mode "Empty state if database connection fails on startup"
+
+      answers "how do I add a move?",
+        with: { flow: :add_move_flow,
+                touches: [:moves_table, :video_service, :native_video_import_plugin, :sync_dao],
+                ui: [:bottom_sheet_picker, :camera_capture, :photos_picker, :files_picker] }
+
+      answers "how do I display moves?",
+        with: { screen: :move_list_screen, view_modes: [:list, :grid],
+                segments: [:moves, :combos], persisted_in: :shared_preferences }
+
+      answers "what if I delete a move?",
+        with: "Soft archive (archivedAt + reason), hidden from all lists, " \
+              "FSRS card orphaned, combo membership broken unless cascade, " \
+              "video retained for 30-day grace, then hard delete + sync tombstone"
+
+      answers "what tables does this touch?",
+        with: [:moves_table, :fsrs_cards_table, :combos_table, :combo_moves_table,
+               :sync_log_table, :asset_manifest_table]
+
+      when_state :no_moves,
+        shows: :empty_illustration,
+        message: "Tap + to add your first move",
+        allows: [:add_move_flow, :import_from_photos]
+
+      when_state :no_video,
+        shows: :placeholder_thumbnail,
+        allows: [:name, :category, :review, :combo_membership],
+        blocks: [:video_playback, :video_export, :move_analysis],
+        falls_back_to: :category_color_card
+
+      when_state :loading,
+        shows: :sliver_fill_remaining,
+        renders: :circular_progress_indicator
+
+      when_state :error,
+        shows: :sliver_fill_remaining,
+        renders: :error_text
+
+      when_state :search_no_results,
+        shows: :empty_state_variant,
+        message: "No moves match your search"
+
+      when_state :archived,
+        hidden_from: [:move_list, :review_queue, :flow_graph],
+        visible_in: [:recently_deleted_screen],
+        grace_period: "30 days",
+        after_grace: :hard_delete
+
+      invariant "Move names are unique (case-insensitive) across moves AND combos",
+        enforced_by: :sqlite_trigger
+
+      invariant "Video paths stored as relative, resolved to absolute at read time",
+        enforced_by: :video_path_resolver
+
+      invariant "Every move gets an FSRS card on first review, not on creation",
+        enforced_by: :fsrs_cards_dao_ensure_card
+
+      prefer :move_repository, over: :moves_dao_direct,
+        because: "Repository wraps sync logging — DAO skips it"
+
+      prefer :watch_all_stream, over: :get_all_future,
+        because: "Streams auto-rebuild UI on database changes"
     end
 
     class ComboSequencer < Feature
@@ -83,6 +150,11 @@ module Breakdex
     class FsrsScheduler < Service
       purpose "FSRS 2.0 spaced-repetition scheduling algorithm"
 
+      semantics "The learning algorithm — models human forgetting curves with stability " \
+                "and difficulty parameters. Desired retention 0.85 (motor skills). " \
+                "State machine: New(0) → Learning(1) → Review(2) → Relearning(3). " \
+                "Ratings: again, hard, good, easy. Polymorphic: serves moves AND combos."
+
       depends_on   :fsrs_library
       reads_from   :fsrs_cards_table
       writes_to    :fsrs_cards_table, :reviews_table
@@ -94,10 +166,35 @@ module Breakdex
 
       failure_mode "Algorithm version mismatch corrupts scheduling — wrong due dates for all cards"
       safe_change  "Internal algorithm parameters are encapsulated in fsrs_service.dart"
+
+      answers "when is this move due for review?",
+        with: "FsrsCardsDao.getDueCards() returns cards where due <= now, sorted by due ASC"
+
+      answers "how does the FSRS algorithm work?",
+        with: "Models retrievability R(t) = (1 + t/(9*S))^-1 where S is stability. " \
+              "After each review, stability and difficulty are updated based on the rating."
+
+      answers "what happens when I rate a move 'again'?",
+        with: "Card lapses — fsrsState moves to Relearning(3), lapses incremented, " \
+              "stability recalculated with shorter interval, due date set to learning step (10min)"
+
+      when_state :no_due_cards,
+        shows: :empty_drill_screen,
+        message: "No moves due for review — check back later or add more moves"
+
+      invariant "desiredRetention is 0.85 — tuned for motor skills (slower decay than vocabulary)",
+        enforced_by: :fsrs_config_constant
+
+      invariant "Polymorphic: entityId + entityType serves both moves and combos",
+        enforced_by: :fsrs_cards_table_composite_pk
     end
 
     class FlashcardReview < Feature
       purpose "Interactive flashcard session with video playback and FSRS rating"
+
+      semantics "The core practice loop — shows a move, plays its video, you rate " \
+                "how well you remember it (again/hard/good/easy). FSRS updates the " \
+                "scheduling. Celebration overlay fires on graduation (Learning → Mastery)."
 
       depends_on   :FsrsScheduler, :Arsenal_MoveLibrary, :video_service
       reads_from   :moves_table, :combos_table, :fsrs_cards_table
@@ -114,6 +211,28 @@ module Breakdex
 
       failure_mode "FSRS calculation error → wrong due dates propagate to all future reviews"
       safe_change  "Celebration overlay is cosmetic — no data path"
+
+      answers "how do I review a move?",
+        with: "Navigate to /drill, watch the video, rate: again (forgot), hard (struggled), " \
+              "good (remembered), easy (effortless). FSRS updates the card."
+
+      answers "what triggers the celebration?",
+        with: "Graduation — when fsrsPostState is 2 (Review) and fsrsPreState was not 2. " \
+              "The move just entered long-term memory. Confetti burst + title for 1.5 seconds."
+
+      when_state :no_video,
+        shows: :category_color_card,
+        message: "Review card shows move name only, no playback controls",
+        allows: [:rating]
+
+      when_state :no_due_cards,
+        shows: :empty_drill,
+        message: "No moves due for review"
+
+      when_state :graduation,
+        shows: :celebration_overlay,
+        duration: "1500ms",
+        particles: 28
     end
   end
 
@@ -122,6 +241,11 @@ module Breakdex
   module FlowGraph
     class AuraNetwork < Feature
       purpose "Directed graph of move transitions with affinity weights (natural/possible/stretch)"
+
+      semantics "The flow graph maps how moves connect — each directed edge says " \
+                "'from move A, you can flow to move B'. Affinities encode how natural " \
+                "the transition feels. The graph is the breakdancer's movement vocabulary " \
+                "expressed as connections, not just a list."
 
       depends_on   :aura_dao, :moves_dao
       reads_from   :aura_links_table, :moves_table, :aura_presets_table
@@ -137,6 +261,23 @@ module Breakdex
 
       safe_change  "Graph visualization is isolated from data writes"
       failure_mode "Graph rendering performance degrades with many nodes (>200)"
+
+      answers "how do moves connect?",
+        with: "Directed edges with affinity: natural (flows easily), " \
+              "possible (doable with effort), stretch (challenging but learnable)"
+
+      answers "what is a flow graph preset?",
+        with: "A saved graph configuration — which subset you're viewing. " \
+              "isDefault marks the active preset."
+
+      when_state :no_links,
+        shows: :empty_graph,
+        message: "No transitions mapped — add links between moves to build the flow"
+
+      when_state :too_many_nodes,
+        shows: :performance_degradation,
+        threshold: 200,
+        message: "Graph rendering slows above 200 nodes — use category clustering"
     end
   end
 
@@ -169,6 +310,11 @@ module Breakdex
     class AssetSyncEngine < Service
       purpose "Content-addressed multi-provider cloud sync with manifest reconciliation"
 
+      semantics "The backup layer — SHA-256 hashes every video, deduplicates, and " \
+                "distributes copies across iCloud, Google Drive, and Supabase. Two-phase: " \
+                "manifest (metadata) syncs first, then binary assets. Two-copy safety: " \
+                "won't delete local until 2+ verified remote copies exist."
+
       depends_on   :cloud_provider_interface, :asset_hash_service,
                    :manifest_serializer, :supabase_client
       reads_from   :moves_table, :combos_table, :reviews_table,
@@ -187,6 +333,29 @@ module Breakdex
       failure_mode "Manifest corruption → requires full re-sync from cloud"
       failure_mode "Supabase migration failure → sync writes silently fail"
       safe_change  "Add new fields to manifest — backward compatible if old fields preserved"
+
+      answers "how does sync work?",
+        with: "Two-phase: 1) SyncLog tracks mutations → manifest serialized → uploaded. " \
+              "2) Binary assets hashed with SHA-256, uploaded to enabled providers. " \
+              "On restore: manifest downloaded → assets pulled on-demand."
+
+      answers "is my data backed up?",
+        with: "Check AssetManifest.copyCount — 2+ means safely backed up. " \
+              "SyncOperations table shows pending uploads. SyncStatus screen shows progress."
+
+      when_state :offline,
+        shows: :queued_operations,
+        message: "Changes queued locally — sync resumes when connectivity returns"
+
+      when_state :no_providers,
+        shows: :sync_onboarding,
+        message: "No cloud providers configured — enable iCloud or Google Drive in Settings"
+
+      invariant "Two-copy safety: local delete only permitted when copyCount >= 2",
+        enforced_by: :safety_guard
+
+      invariant "Content-addressed: same video = same hash = one manifest entry",
+        enforced_by: :sha256_content_hash
     end
 
     class ManagedAlbum < Service

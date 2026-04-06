@@ -67,14 +67,21 @@ RSpec.describe "Architecture verification against Flutter repo", skip: !Dir.exis
   end
 
   describe "cluster count matches expectations" do
-    it "has exactly 8 clusters" do
-      expect(Breakdex::Registry.clusters.count).to eq(8)
+    it "has at least 8 architecture clusters plus new layer clusters" do
+      expect(Breakdex::Registry.clusters.count).to be >= 8
+      # Original 8: Arsenal, ReviewEngine, FlowGraph, Analytics,
+      #             SyncInfrastructure, DesignSystem, NativeBridge, Experimental
+      # New layers add: DataStores, DesignTokens, Motion, Tabs, Modals, Identity
+      %w[Arsenal ReviewEngine FlowGraph Analytics SyncInfrastructure
+         DesignSystem NativeBridge Experimental].each do |cluster|
+        expect(Breakdex::Registry.clusters).to include(cluster)
+      end
     end
   end
 
   describe "component count is reasonable" do
-    it "has at least 15 components (20 expected)" do
-      expect(Breakdex::Registry.all.count).to be >= 15
+    it "has at least 60 components (70 expected with all layers)" do
+      expect(Breakdex::Registry.all.count).to be >= 60
     end
   end
 end

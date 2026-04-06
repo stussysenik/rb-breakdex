@@ -8,7 +8,8 @@ module Breakdex
 
     UPSTREAM_EDGE_TYPES = %i[depends_on reads_from configured_by].freeze
     ALL_EDGE_TYPES = %i[depends_on writes_to reads_from renders_with
-                        edited_by configured_by touches breaks_if validated_by].freeze
+                        edited_by configured_by touches breaks_if validated_by
+                        foreign_key].freeze
 
     def initialize
       @edges = build_edges
@@ -46,9 +47,19 @@ module Breakdex
       # 2. Components that read/write/depend on the target
       Registry.all.each do |comp|
         ALL_EDGE_TYPES.each do |rel|
-          targets = comp.public_send(:"_#{rel}")
-          if targets.any? { |t| t.to_s == target.to_s }
+          accessor = :"_#{rel}"
+          next unless comp.respond_to?(accessor)
+
+          targets = comp.public_send(accessor)
+          if targets.is_a?(Array) && targets.any? { |t| t.to_s == target.to_s }
             transitive << comp.name
+          end
+        end
+
+        # Check Table foreign_keys
+        if comp.respond_to?(:_foreign_keys)
+          comp._foreign_keys.each do |fk|
+            transitive << comp.name if fk[:references].to_s == target.to_s
           end
         end
       end
@@ -94,9 +105,20 @@ module Breakdex
     def build_edges
       edges = []
       Registry.all.each do |comp|
-        ALL_EDGE_TYPES.each do |rel|
-          comp.public_send(:"_#{rel}").each do |target|
+        # Standard relationship edges
+        (ALL_EDGE_TYPES - [:foreign_key]).each do |rel|
+          accessor = :"_#{rel}"
+          next unless comp.respond_to?(accessor)
+
+          comp.public_send(accessor).each do |target|
             edges << Edge.new(from: comp.name, to: target.to_s, type: rel)
+          end
+        end
+
+        # Table foreign_key edges
+        if comp.respond_to?(:_foreign_keys)
+          comp._foreign_keys.each do |fk|
+            edges << Edge.new(from: comp.name, to: fk[:references].to_s, type: :foreign_key)
           end
         end
       end

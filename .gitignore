@@ -1,0 +1,22 @@
+# Dependencies
+Gemfile.lock
+
+# Environment / secrets
+.env
+.env.*
+
+# Ruby
+*.gem
+pkg/
+coverage/
+doc/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*~
+
+# OS
+.DS_Store
+Thumbs.db

@@ -117,5 +117,175 @@ module Breakdex
         end
       end
     end
+
+    # ── Semantic query commands ──────────────────────────────────────────────
+
+    desc "query QUESTION", "Ask the architecture a natural language question"
+    def query(question)
+      engine = QueryEngine.new
+      results = engine.query(question)
+
+      if results.empty?
+        puts "No matches found."
+        puts "Try: breakdex what_if <condition> or breakdex how_to <action>"
+        return
+      end
+
+      results.first(5).each_with_index do |r, i|
+        puts "#{i + 1}. #{r[:component]} (#{r[:kind]}) — score: #{format("%.2f", r[:score])}"
+        r[:matched_fields].each { |f| puts "   matched: #{f}" }
+
+        comp = Registry.find(r[:component])
+        if comp
+          puts "   purpose: #{comp._purpose}" if comp._purpose
+          puts "   semantics: #{comp.semantics}" if comp.semantics
+
+          # Show relevant answers
+          comp._answers.each do |q, a|
+            if q.downcase.include?(question.downcase.split.first || "")
+              answer_str = a.is_a?(Hash) ? a.map { |k, v| "#{k}: #{v}" }.join(", ") : a.to_s
+              puts "   → #{q}"
+              puts "     #{answer_str}"
+            end
+          end
+        end
+
+        puts "   upstream: #{r[:upstream].first(3).join(", ")}" unless r[:upstream].empty?
+        puts "   downstream: #{r[:downstream].first(3).join(", ")}" unless r[:downstream].empty?
+        puts
+      end
+    end
+
+    desc "what_if CONDITION", "Trace a condition across all components"
+    def what_if(condition)
+      engine = QueryEngine.new
+      results = engine.what_if(condition)
+
+      if results.empty?
+        puts "No components declare behavior for '#{condition}'"
+        return
+      end
+
+      puts "What happens when: #{condition}"
+      puts "=" * 60
+      results.each do |r|
+        puts
+        puts "→ #{r[:component]} (#{r[:kind]})"
+        puts "  condition: #{r[:condition]}"
+        r[:behavior].each do |key, value|
+          puts "  #{key}: #{value}"
+        end
+      end
+    end
+
+    desc "how_to ACTION", "Trace what's needed to perform an action"
+    def how_to(action)
+      engine = QueryEngine.new
+      results = engine.how_to(action)
+
+      if results.empty?
+        puts "No components answer how to '#{action}'"
+        return
+      end
+
+      results.first(3).each do |r|
+        puts "→ #{r[:component]} (#{r[:kind]}) — score: #{format("%.2f", r[:score])}"
+        puts "  Q: #{r[:question]}"
+
+        answer = r[:answer]
+        if answer.is_a?(Hash)
+          answer.each { |k, v| puts "  #{k}: #{v}" }
+        else
+          puts "  A: #{answer}"
+        end
+
+        unless r[:requires].empty?
+          puts "  requires: #{r[:requires].first(5).join(", ")}"
+        end
+
+        r[:invariants].each do |inv|
+          puts "  invariant: #{inv[:rule]}"
+        end
+
+        r[:preferences].each do |pref|
+          puts "  prefer: #{pref[:use]} over #{pref[:over]} (#{pref[:reason]})"
+        end
+
+        puts
+      end
+    end
+
+    desc "tables", "List all database table nodes"
+    def tables
+      Registry.tables.sort_by(&:name).each do |t|
+        col_count = t.respond_to?(:_columns) ? t._columns.count : 0
+        concerns = t.respond_to?(:_concerns) ? t._concerns.join(", ") : ""
+        puts format("  %-45s %d cols  %s", t.name, col_count, concerns)
+      end
+    end
+
+    desc "tokens", "List all design token nodes"
+    def tokens
+      Registry.tokens.sort_by(&:name).each do |t|
+        val_count = t.respond_to?(:_values) ? t._values.count : 0
+        puts format("  %-45s %d values", t.name, val_count)
+      end
+    end
+
+    desc "screens", "List all screen nodes"
+    def screens
+      Registry.screens.sort_by(&:name).each do |s|
+        tab_str = s.tab ? "(tab: #{s.tab})" : "(modal)"
+        routes_str = s._routes.join(", ")
+        puts format("  %-45s %-15s %s", s.name, tab_str, routes_str)
+      end
+    end
+
+    # ── LLM Inference commands ───────────────────────────────────────────────
+
+    desc "ask QUESTION", "Ask the architecture using LLM inference (NVIDIA NIM)"
+    method_option :model, type: :string, desc: "NIM model override"
+    method_option :no_stream, type: :boolean, default: false, desc: "Disable streaming"
+    def ask(question)
+      require_relative "inference"
+      engine = Inference.new(model: options[:model])
+
+      if options[:no_stream]
+        puts engine.ask(question)
+      else
+        engine.ask(question, stream: true) { |chunk| print chunk }
+        puts
+      end
+    rescue RuntimeError => e
+      puts "Error: #{e.message}"
+    end
+
+    desc "explain TOPIC", "Explain a concept end-to-end via LLM inference"
+    def explain(topic)
+      require_relative "inference"
+      engine = Inference.new
+      engine.ask(
+        "Explain #{topic} end-to-end. Trace through the architecture from user action " \
+        "to database and back. Be specific about which components, tables, and providers are involved.",
+        stream: true
+      ) { |chunk| print chunk }
+      puts
+    rescue RuntimeError => e
+      puts "Error: #{e.message}"
+    end
+
+    desc "guide ACTION", "Get implementation guidance for an action via LLM"
+    def guide(action)
+      require_relative "inference"
+      engine = Inference.new
+      engine.ask(
+        "I need to #{action}. What components, tables, screens, tokens, and patterns should I use? " \
+        "Give me a step-by-step implementation guide grounded in the existing architecture.",
+        stream: true
+      ) { |chunk| print chunk }
+      puts
+    rescue RuntimeError => e
+      puts "Error: #{e.message}"
+    end
   end
 end

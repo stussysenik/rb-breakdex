@@ -48,6 +48,37 @@ module Breakdex
       def safe_change(note)    = _safe_changes << note
       def failure_mode(note)   = _failure_modes << note
 
+      # ── Semantic layer ──
+      # Natural-language-queryable metadata that makes every node a knowledge node.
+
+      def semantics(text = nil)
+        if text
+          @semantics = text
+          ensure_registered!
+        end
+        @semantics
+      end
+
+      def answers(question, with:)
+        ensure_registered!
+        _answers[question] = with
+      end
+
+      def when_state(condition, **behavior)
+        ensure_registered!
+        _states[condition] = behavior
+      end
+
+      def prefer(pattern, over:, because:)
+        ensure_registered!
+        _preferences << { use: pattern, over: over, reason: because }
+      end
+
+      def invariant(description, enforced_by: nil)
+        ensure_registered!
+        _invariants << { rule: description, enforced_by: enforced_by }
+      end
+
       # ── Accessors for stored data ──
 
       def _depends_on    = (@depends_on    ||= [])
@@ -63,6 +94,12 @@ module Breakdex
       def _status        = (@status        ||= [])
       def _safe_changes  = (@safe_changes  ||= [])
       def _failure_modes = (@failure_modes ||= [])
+
+      # Semantic accessors
+      def _answers      = (@answers      ||= {})
+      def _states       = (@states       ||= {})
+      def _preferences  = (@preferences  ||= [])
+      def _invariants   = (@invariants   ||= [])
 
       # ── Registration ──
 
@@ -87,7 +124,7 @@ module Breakdex
       # ── Contract ──
 
       def contract
-        {
+        base = {
           name: name,
           kind: kind,
           cluster: cluster,
@@ -98,6 +135,13 @@ module Breakdex
           failure_modes: _failure_modes,
           safe_change_notes: _safe_changes
         }
+        # Include semantic fields when present
+        base[:semantics]   = @semantics    if @semantics
+        base[:answers]     = _answers      unless _answers.empty?
+        base[:states]      = _states       unless _states.empty?
+        base[:preferences] = _preferences  unless _preferences.empty?
+        base[:invariants]  = _invariants   unless _invariants.empty?
+        base
       end
     end
   end
