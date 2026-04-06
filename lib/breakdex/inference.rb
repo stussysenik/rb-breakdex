@@ -9,23 +9,27 @@ module Breakdex
   # and answers natural language questions via OpenAI-compatible API providers.
   #
   # Supported providers:
-  #   - NVIDIA NIM (build.nvidia.com)  — env: NVIDIA_NIM_API_KEY
-  #   - OpenAI-compatible (any)        — env: INFERENCE_API_KEY + INFERENCE_ENDPOINT
+  #   - GLM / BigModel (bigmodel.cn)   — env: GLM_API_KEY
+  #   - NVIDIA NIM (build.nvidia.com)  — env: NIM_API_KEY
+  #   - OpenAI                         — env: OPENAI_API_KEY
+  #   - Any OpenAI-compatible          — env: INFERENCE_API_KEY + INFERENCE_ENDPOINT
   #
-  # Hybrid approach:
-  #   1. Keyword engine finds relevant components (fast, free, offline)
-  #   2. Serializes their contracts + semantics as structured context
-  #   3. Sends to LLM provider for reasoning over the architecture
+  # Auto-detection priority: GLM → NIM → OpenAI → custom
   #
   # Usage:
   #   engine = Breakdex::Inference.new
   #   engine.ask("explain the sync flow end-to-end")
   class Inference
     PROVIDERS = {
+      glm: {
+        endpoint: "https://open.bigmodel.cn/api/paas/v4/chat/completions",
+        default_model: "glm-4-flash",
+        env_key: "GLM_API_KEY"
+      },
       nim: {
         endpoint: "https://integrate.api.nvidia.com/v1/chat/completions",
         default_model: "nvidia/llama-3.3-nemotron-super-49b-v1",
-        env_key: "NVIDIA_NIM_API_KEY"
+        env_key: "NIM_API_KEY"
       },
       openai: {
         endpoint: "https://api.openai.com/v1/chat/completions",
@@ -33,8 +37,8 @@ module Breakdex
         env_key: "OPENAI_API_KEY"
       },
       custom: {
-        endpoint: nil, # set via INFERENCE_ENDPOINT
-        default_model: nil, # set via INFERENCE_MODEL
+        endpoint: nil,
+        default_model: nil,
         env_key: "INFERENCE_API_KEY"
       }
     }.freeze
@@ -50,7 +54,7 @@ module Breakdex
       @model = model || ENV["INFERENCE_MODEL"] || config[:default_model]
       @query_engine = QueryEngine.new
 
-      raise "No API key found. Set NVIDIA_NIM_API_KEY, OPENAI_API_KEY, or INFERENCE_API_KEY" unless @api_key
+      raise "No API key found. Set GLM_API_KEY, NIM_API_KEY, OPENAI_API_KEY, or INFERENCE_API_KEY" unless @api_key
       raise "No endpoint configured. Set INFERENCE_ENDPOINT for custom providers" unless @endpoint
     end
 
@@ -59,12 +63,15 @@ module Breakdex
     def detect_provider(explicit, api_key)
       return explicit if explicit && PROVIDERS.key?(explicit)
 
-      key = api_key || ENV["NVIDIA_NIM_API_KEY"] || ENV["OPENAI_API_KEY"] || ENV["INFERENCE_API_KEY"]
-      return :nim if key&.start_with?("nvapi-")
+      # Auto-detect by checking env vars in priority order
+      # NIM first (most reliable free tier), then GLM, then OpenAI
+      return :nim if (api_key || ENV["NIM_API_KEY"])&.to_s&.start_with?("nvapi-")
+      return :nim if ENV["NIM_API_KEY"]
+      return :glm if ENV["GLM_API_KEY"]
       return :openai if ENV["OPENAI_API_KEY"]
       return :custom if ENV["INFERENCE_API_KEY"]
 
-      :nim # default
+      :nim # default fallback
     end
 
     public
@@ -301,6 +308,13 @@ module Breakdex
       full_response = +""
 
       http.request(request) do |response|
+        # Handle non-200 responses
+        unless response.code == "200"
+          body = response.read_body
+          data = JSON.parse(body) rescue {}
+          raise "API error (#{response.code}): #{data["error"]&.dig("message") || body[0..200]}"
+        end
+
         response.read_body do |chunk|
           chunk.each_line do |line|
             line = line.strip
