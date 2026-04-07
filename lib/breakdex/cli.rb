@@ -17,6 +17,102 @@ module Breakdex
       "Experimental" => "island"
     }.freeze
 
+    desc "graph", "Export the dependency graph"
+    method_option :format, type: :string, default: "table", desc: "Output format: table or json"
+    def graph
+      g = Graph.new
+
+      if options[:format] == "json"
+        require "json"
+        edges = g.edges.sort_by { |e| [e.from, e.to, e.type.to_s] }.map do |e|
+          { "from" => e.from, "to" => e.to, "type" => e.type.to_s }
+        end
+        cycles = g.cycles.map { |c| c.sort }.sort
+        data = { "cycles" => cycles, "edges" => edges }
+        puts JSON.pretty_generate(data)
+      else
+        g.edges.sort_by { |e| [e.from, e.to, e.type.to_s] }.each do |e|
+          puts "  #{e.from} -> #{e.to} (#{e.type})"
+        end
+        detected_cycles = g.cycles
+        unless detected_cycles.empty?
+          puts
+          puts "Cycles detected:"
+          detected_cycles.each { |c| puts "  #{c.join(" -> ")}" }
+        end
+      end
+    end
+
+    desc "stats", "Show system statistics"
+    method_option :format, type: :string, default: "table", desc: "Output format: table or json"
+    def stats
+      g = Graph.new
+      all_comps = Registry.all
+
+      total_components = all_comps.count
+      total_tables     = Registry.tables.count
+      total_screens    = Registry.screens.count
+      total_tokens     = Registry.tokens.count
+      total_animations = Registry.animations.count
+      total_edges      = g.edges.count
+      detected_cycles  = g.cycles
+      total_cycles     = detected_cycles.count
+
+      # Cluster breakdown
+      cluster_data = {}
+      Registry.clusters.sort.each do |cluster|
+        comps = all_comps.select { |c| c.cluster == cluster }
+        kinds = comps.map { |c| c.kind.to_s }.uniq.sort
+        cluster_data[cluster] = { "count" => comps.count, "kinds" => kinds }
+      end
+
+      # Edge type breakdown
+      edge_type_data = {}
+      g.edges.each do |e|
+        key = e.type.to_s
+        edge_type_data[key] = (edge_type_data[key] || 0) + 1
+      end
+      edge_type_data = edge_type_data.sort.to_h
+
+      if options[:format] == "json"
+        require "json"
+        data = {
+          "clusters" => cluster_data,
+          "cycles" => total_cycles,
+          "edge_types" => edge_type_data,
+          "total_animations" => total_animations,
+          "total_clusters" => cluster_data.count,
+          "total_components" => total_components,
+          "total_edges" => total_edges,
+          "total_screens" => total_screens,
+          "total_tables" => total_tables,
+          "total_tokens" => total_tokens
+        }
+        puts JSON.pretty_generate(data)
+      else
+        puts "Breakdex System Statistics"
+        puts "=" * 40
+        puts format("  %-25s %d", "Components:", total_components)
+        puts format("  %-25s %d", "Tables:", total_tables)
+        puts format("  %-25s %d", "Screens:", total_screens)
+        puts format("  %-25s %d", "Tokens:", total_tokens)
+        puts format("  %-25s %d", "Animations:", total_animations)
+        puts format("  %-25s %d", "Edges:", total_edges)
+        puts format("  %-25s %d", "Clusters:", cluster_data.count)
+        puts format("  %-25s %d", "Cycles:", total_cycles)
+        puts
+        puts "Clusters:"
+        cluster_data.each do |name, info|
+          puts format("  %-25s %d components  [%s]", name, info["count"], info["kinds"].join(", "))
+        end
+        puts
+        puts "Edge Types:"
+        edge_type_data.each do |type, count|
+          puts format("  %-25s %d", type, count)
+        end
+      end
+    end
+
     desc "clusters", "List all architecture clusters with type and component count"
     def clusters
       Registry.clusters.sort.each do |cluster|
@@ -97,18 +193,15 @@ module Breakdex
     desc "contracts", "Show the component/contract registry"
     method_option :format, type: :string, default: "table", desc: "Output format: table or json"
     def contracts
-      contracts_data = Registry.export_contracts
-
       if options[:format] == "json"
         require "json"
-        # Convert symbols to strings for JSON
-        json_data = contracts_data.map do |c|
-          c.transform_keys(&:to_s).transform_values do |v|
-            v.is_a?(Array) ? v.map(&:to_s) : v&.to_s
-          end
+        # Use full_contract for rich JSON export with all semantic metadata
+        json_data = Registry.all.sort_by(&:name).map do |comp|
+          deep_stringify(comp.full_contract)
         end
-        puts JSON.pretty_generate(json_data)
+        puts JSON.pretty_generate(sort_keys_recursive(json_data))
       else
+        contracts_data = Registry.export_contracts
         contracts_data.sort_by { |c| c[:name].to_s }.each do |c|
           puts format("  %-45s %-10s reads:%-2d writes:%-2d",
             c[:name], c[:kind],
@@ -286,6 +379,60 @@ module Breakdex
       puts
     rescue RuntimeError => e
       puts "Error: #{e.message}"
+    end
+
+    desc "validate", "Validate all cross-references in the architecture"
+    method_option :format, type: :string, default: "table", desc: "Output format: table or json"
+    def validate
+      result = Validator.new.validate
+
+      if options[:format] == "json"
+        require "json"
+        puts JSON.pretty_generate(Validator.result_to_hash(result))
+      else
+        if result.count.zero?
+          puts "All cross-references valid."
+        else
+          puts "#{result.count} validation warning(s):"
+          result.warnings.each do |w|
+            puts "  #{w.source} -> #{w.relationship} -> #{w.target}: #{w.message}"
+          end
+        end
+      end
+    end
+
+    private
+
+    # Recursively convert all symbol keys and symbol/array values to strings
+    # for JSON serialization, preserving rich data structures.
+    def deep_stringify(obj)
+      case obj
+      when Hash
+        obj.each_with_object({}) do |(k, v), h|
+          h[k.to_s] = deep_stringify(v)
+        end
+      when Array
+        obj.map { |v| deep_stringify(v) }
+      when Symbol
+        obj.to_s
+      when Data
+        # Handle Data.define instances (e.g. Graph::Edge)
+        deep_stringify(obj.to_h)
+      else
+        obj
+      end
+    end
+
+    # Recursively sort hash keys for deterministic JSON output (Task 2.7).
+    def sort_keys_recursive(obj)
+      case obj
+      when Hash
+        obj.sort_by { |k, _| k.to_s }.to_h.transform_values { |v| sort_keys_recursive(v) }
+      when Array
+        obj.map { |v| sort_keys_recursive(v) }
+      else
+        obj
+      end
     end
   end
 end

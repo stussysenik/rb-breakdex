@@ -6,6 +6,8 @@ require_relative "breakdex/component"
 require_relative "breakdex/types"
 require_relative "breakdex/graph"
 require_relative "breakdex/query_engine"
+require_relative "breakdex/validator"
+require_relative "breakdex/differ"
 
 module Breakdex
 end

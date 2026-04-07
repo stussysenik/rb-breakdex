@@ -121,6 +121,35 @@ module Breakdex
         mod unless mod == "Breakdex"
       end
 
+      # ── Source location ──
+
+      # Returns the source file and line where this component class is defined,
+      # with the path made relative to the gem root (rb-breakdex/).
+      # @return [Hash, nil] {file: "relative/path.rb", line_start: N} or nil
+      def source_location
+        loc = if respond_to?(:name) && name
+                begin
+                  Object.const_source_location(name)
+                rescue TypeError, NameError
+                  nil
+                end
+              end
+        loc ||= begin
+                  method(:purpose).source_location if method_defined?(:purpose) || respond_to?(:purpose)
+                rescue NameError
+                  nil
+                end
+        return nil unless loc && loc[0]
+
+        file_path = loc[0]
+        # Make path relative to the gem root
+        gem_root_marker = "rb-breakdex/"
+        idx = file_path.index(gem_root_marker)
+        relative = idx ? file_path[(idx + gem_root_marker.length)..] : file_path
+
+        { file: relative, line_start: loc[1] }
+      end
+
       # ── Contract ──
 
       def contract
@@ -141,6 +170,60 @@ module Breakdex
         base[:states]      = _states       unless _states.empty?
         base[:preferences] = _preferences  unless _preferences.empty?
         base[:invariants]  = _invariants   unless _invariants.empty?
+        base[:source_location] = source_location if source_location
+        base
+      end
+
+      # Full contract with all semantic metadata for rich JSON export.
+      # Includes type-specific fields (Table columns, Token values, Screen routes, etc.)
+      def full_contract
+        base = contract
+
+        # All components: relationship edges
+        base[:depends_on]    = _depends_on    unless _depends_on.empty?
+        base[:writes_to]     = _writes_to     unless _writes_to.empty?
+        base[:reads_from]    = _reads_from    unless _reads_from.empty?
+        base[:renders_with]  = _renders_with  unless _renders_with.empty?
+        base[:edited_by]     = _edited_by     unless _edited_by.empty?
+        base[:configured_by] = _configured_by unless _configured_by.empty?
+        base[:touches]       = _touches       unless _touches.empty?
+        base[:breaks_if]     = _breaks_if     unless _breaks_if.empty?
+        base[:validated_by]  = _validated_by  unless _validated_by.empty?
+        base[:routes]        = _routes        unless _routes.empty?
+        base[:status]        = _status        unless _status.empty?
+        base[:purpose]       = _purpose       if _purpose
+        base[:platform]      = _platform      if _platform
+        base[:language]      = _language      if _language
+        base[:file]          = _file          if _file
+
+        # Table-specific fields
+        base[:columns]      = _columns      if respond_to?(:_columns) && !_columns.empty?
+        base[:concerns]     = _concerns     if respond_to?(:_concerns) && !_concerns.empty?
+        base[:foreign_keys] = _foreign_keys if respond_to?(:_foreign_keys) && !_foreign_keys.empty?
+        base[:indexes]      = _indexes      if respond_to?(:_indexes) && !_indexes.empty?
+        base[:primary_key]  = _primary_key  if respond_to?(:_primary_key) && !_primary_key.empty?
+        base[:triggers]     = _triggers     if respond_to?(:_triggers) && !_triggers.empty?
+
+        # Token-specific fields
+        base[:values]       = _values       if respond_to?(:_values) && !_values.empty?
+        base[:modes]        = _modes        if respond_to?(:_modes) && !_modes.empty?
+        base[:scale]        = _scale        if respond_to?(:_scale) && !_scale.empty?
+
+        # Screen-specific fields
+        base[:tab]          = tab           if respond_to?(:tab) && tab
+        base[:view_modes]   = _view_modes   if respond_to?(:_view_modes) && !_view_modes.empty?
+        base[:interactions] = _interactions if respond_to?(:_interactions) && !_interactions.empty?
+        base[:empty_state]  = empty_state   if respond_to?(:empty_state) && empty_state
+        base[:modal]        = modal?        if respond_to?(:modal?)
+        base[:loading_state] = loading_state if respond_to?(:loading_state) && loading_state
+        base[:error_state]   = error_state   if respond_to?(:error_state) && error_state
+
+        # Animation-specific fields
+        base[:durations]    = _durations    if respond_to?(:_durations) && !_durations.empty?
+        base[:curves]       = _curves       if respond_to?(:_curves) && !_curves.empty?
+        base[:springs]      = _springs      if respond_to?(:_springs) && !_springs.empty?
+        base[:respects]     = _respects     if respond_to?(:_respects) && !_respects.empty?
+
         base
       end
     end
