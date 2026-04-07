@@ -6,7 +6,7 @@ A Ruby DSL that models the [Breakdex](https://github.com/stussysenik/breakdex-fl
 
 Two layers:
 1. **The Ruby gem + CLI** -- terminal-first interface for querying the architecture
-2. **The System Brain** -- a SvelteKit 5 web app at [system.stussysenik.com](https://system.stussysenik.com) for browsing, graphing, and ideating
+2. **The System Brain** -- a SvelteKit 5 web app at [brain.breakdex.stussysenik.com](https://brain.breakdex.stussysenik.com) for browsing, graphing, and ideating (also available at [web-senik.vercel.app](https://web-senik.vercel.app))
 
 ---
 

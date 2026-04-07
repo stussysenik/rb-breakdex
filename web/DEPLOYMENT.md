@@ -1,5 +1,12 @@
 # Deployment
 
+## Live URLs
+
+| URL | Description |
+|-----|-------------|
+| **[brain.breakdex.stussysenik.com](https://brain.breakdex.stussysenik.com)** | Custom domain (primary) |
+| **[web-senik.vercel.app](https://web-senik.vercel.app)** | Vercel default URL |
+
 ## Vercel Setup
 
 1. Import this repo to Vercel
@@ -9,13 +16,12 @@
 
 ### Build Pipeline
 
-The build command (`bash scripts/export-dsl.sh && npm run build`) runs two stages:
+The build command (`npm run build`) runs `vite build` which produces static pages for
+browse/graph/query routes and Edge Functions for `/api/chat` and `/api/ideate`.
 
-1. **Ruby DSL export** -- `scripts/export-dsl.sh` runs `bundle exec breakdex` to generate
-   `components.json`, `graph.json`, and `system-stats.json` in `src/lib/data/`. If Ruby is
-   unavailable, the script falls back to pre-committed fixture files.
-2. **SvelteKit build** -- `vite build` produces static pages for browse/graph/query routes
-   and Edge Functions for `/api/chat` and `/api/ideate`.
+Fixture JSON files (`components.json`, `graph.json`, `system-stats.json`) are committed
+to the repo so Vercel doesn't need Ruby at build time. To regenerate fixtures locally
+from the Ruby DSL, run `npm run export`.
 
 ### Adapter Configuration
 
@@ -26,8 +32,8 @@ The project uses `@sveltejs/adapter-vercel` (not `adapter-static`) so that:
 
 ## Custom Domain
 
-1. Add `system.stussysenik.com` in Vercel project settings > Domains
-2. Add CNAME record: `system` -> `cname.vercel-dns.com`
+1. Add `brain.breakdex.stussysenik.com` in Vercel project settings > Domains
+2. Add A record: `brain.breakdex` -> `76.76.21.21`
 3. Vercel auto-provisions HTTPS
 
 ## GitHub Webhook
