@@ -1,0 +1,2125 @@
+{
+  "cycles": [],
+  "edges": [
+    {
+      "from": "Breakdex::Analytics::ProgressDashboard",
+      "to": "achievements_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::Analytics::ProgressDashboard",
+      "to": "achievements_table",
+      "type": "writes_to"
+    },
+    {
+      "from": "Breakdex::Analytics::ProgressDashboard",
+      "to": "fsrs_cards_dao",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::Analytics::ProgressDashboard",
+      "to": "fsrs_cards_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::Analytics::ProgressDashboard",
+      "to": "fsrs_state_enum_changes",
+      "type": "breaks_if"
+    },
+    {
+      "from": "Breakdex::Analytics::ProgressDashboard",
+      "to": "milestones_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::Analytics::ProgressDashboard",
+      "to": "milestones_table",
+      "type": "writes_to"
+    },
+    {
+      "from": "Breakdex::Analytics::ProgressDashboard",
+      "to": "move_analysis_screen",
+      "type": "renders_with"
+    },
+    {
+      "from": "Breakdex::Analytics::ProgressDashboard",
+      "to": "moves_dao",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::Analytics::ProgressDashboard",
+      "to": "moves_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::Analytics::ProgressDashboard",
+      "to": "review_schema_changes",
+      "type": "breaks_if"
+    },
+    {
+      "from": "Breakdex::Analytics::ProgressDashboard",
+      "to": "reviews_dao",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::Analytics::ProgressDashboard",
+      "to": "reviews_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::Analytics::ProgressDashboard",
+      "to": "stats_bundle_provider",
+      "type": "configured_by"
+    },
+    {
+      "from": "Breakdex::Analytics::ProgressDashboard",
+      "to": "stats_bundle_provider_tests",
+      "type": "validated_by"
+    },
+    {
+      "from": "Breakdex::Analytics::ProgressDashboard",
+      "to": "stats_screen",
+      "type": "renders_with"
+    },
+    {
+      "from": "Breakdex::Arsenal::ComboSequencer",
+      "to": "MoveLibrary",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::Arsenal::ComboSequencer",
+      "to": "aura_links_table",
+      "type": "touches"
+    },
+    {
+      "from": "Breakdex::Arsenal::ComboSequencer",
+      "to": "combo_detail_screen",
+      "type": "renders_with"
+    },
+    {
+      "from": "Breakdex::Arsenal::ComboSequencer",
+      "to": "combo_moves_dao",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::Arsenal::ComboSequencer",
+      "to": "combo_moves_join_changes",
+      "type": "breaks_if"
+    },
+    {
+      "from": "Breakdex::Arsenal::ComboSequencer",
+      "to": "combo_moves_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::Arsenal::ComboSequencer",
+      "to": "combo_moves_table",
+      "type": "writes_to"
+    },
+    {
+      "from": "Breakdex::Arsenal::ComboSequencer",
+      "to": "combo_timeline_view",
+      "type": "renders_with"
+    },
+    {
+      "from": "Breakdex::Arsenal::ComboSequencer",
+      "to": "combos_dao",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::Arsenal::ComboSequencer",
+      "to": "combos_dao_test",
+      "type": "validated_by"
+    },
+    {
+      "from": "Breakdex::Arsenal::ComboSequencer",
+      "to": "combos_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::Arsenal::ComboSequencer",
+      "to": "combos_table",
+      "type": "writes_to"
+    },
+    {
+      "from": "Breakdex::Arsenal::ComboSequencer",
+      "to": "create_combo_screen",
+      "type": "renders_with"
+    },
+    {
+      "from": "Breakdex::Arsenal::ComboSequencer",
+      "to": "move_deletion_without_cascade",
+      "type": "breaks_if"
+    },
+    {
+      "from": "Breakdex::Arsenal::ComboSequencer",
+      "to": "moves_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::Arsenal::MoveLibrary",
+      "to": "add_move_flow",
+      "type": "edited_by"
+    },
+    {
+      "from": "Breakdex::Arsenal::MoveLibrary",
+      "to": "arsenal_segment_provider",
+      "type": "configured_by"
+    },
+    {
+      "from": "Breakdex::Arsenal::MoveLibrary",
+      "to": "combos_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::Arsenal::MoveLibrary",
+      "to": "drift_migration_fails",
+      "type": "breaks_if"
+    },
+    {
+      "from": "Breakdex::Arsenal::MoveLibrary",
+      "to": "fsrs_cards_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::Arsenal::MoveLibrary",
+      "to": "maestro_navigation_flow",
+      "type": "validated_by"
+    },
+    {
+      "from": "Breakdex::Arsenal::MoveLibrary",
+      "to": "move_detail_screen",
+      "type": "renders_with"
+    },
+    {
+      "from": "Breakdex::Arsenal::MoveLibrary",
+      "to": "move_list_screen",
+      "type": "renders_with"
+    },
+    {
+      "from": "Breakdex::Arsenal::MoveLibrary",
+      "to": "moves_dao",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::Arsenal::MoveLibrary",
+      "to": "moves_dao_test",
+      "type": "validated_by"
+    },
+    {
+      "from": "Breakdex::Arsenal::MoveLibrary",
+      "to": "moves_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::Arsenal::MoveLibrary",
+      "to": "moves_table",
+      "type": "writes_to"
+    },
+    {
+      "from": "Breakdex::Arsenal::MoveLibrary",
+      "to": "moves_table_schema_changes",
+      "type": "breaks_if"
+    },
+    {
+      "from": "Breakdex::Arsenal::MoveLibrary",
+      "to": "native_video_import_plugin",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::Arsenal::MoveLibrary",
+      "to": "search_query_provider",
+      "type": "configured_by"
+    },
+    {
+      "from": "Breakdex::Arsenal::MoveLibrary",
+      "to": "settings_categories",
+      "type": "edited_by"
+    },
+    {
+      "from": "Breakdex::Arsenal::MoveLibrary",
+      "to": "video_editor_screen",
+      "type": "edited_by"
+    },
+    {
+      "from": "Breakdex::Arsenal::MoveLibrary",
+      "to": "video_path_resolver_breaks",
+      "type": "breaks_if"
+    },
+    {
+      "from": "Breakdex::Arsenal::MoveLibrary",
+      "to": "video_player_widget",
+      "type": "renders_with"
+    },
+    {
+      "from": "Breakdex::Arsenal::MoveLibrary",
+      "to": "video_service",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::Arsenal::MoveLibrary",
+      "to": "view_mode_provider",
+      "type": "configured_by"
+    },
+    {
+      "from": "Breakdex::BreakdexApp",
+      "to": "avfoundation",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::BreakdexApp",
+      "to": "dart",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::BreakdexApp",
+      "to": "drift_migration_fails",
+      "type": "breaks_if"
+    },
+    {
+      "from": "Breakdex::BreakdexApp",
+      "to": "drift_sqlite",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::BreakdexApp",
+      "to": "flutter",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::BreakdexApp",
+      "to": "flutter_test",
+      "type": "validated_by"
+    },
+    {
+      "from": "Breakdex::BreakdexApp",
+      "to": "fsrs_algorithm",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::BreakdexApp",
+      "to": "fsrs_algorithm_changes",
+      "type": "breaks_if"
+    },
+    {
+      "from": "Breakdex::BreakdexApp",
+      "to": "go_router",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::BreakdexApp",
+      "to": "icloud_drive",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::BreakdexApp",
+      "to": "maestro_e2e",
+      "type": "validated_by"
+    },
+    {
+      "from": "Breakdex::BreakdexApp",
+      "to": "network_policy",
+      "type": "configured_by"
+    },
+    {
+      "from": "Breakdex::BreakdexApp",
+      "to": "photos_ui",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::BreakdexApp",
+      "to": "provider_graph_cycle",
+      "type": "breaks_if"
+    },
+    {
+      "from": "Breakdex::BreakdexApp",
+      "to": "riverpod",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::BreakdexApp",
+      "to": "rspec_architecture",
+      "type": "validated_by"
+    },
+    {
+      "from": "Breakdex::BreakdexApp",
+      "to": "scenekit",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::BreakdexApp",
+      "to": "settings_screen",
+      "type": "configured_by"
+    },
+    {
+      "from": "Breakdex::BreakdexApp",
+      "to": "shared_preferences",
+      "type": "configured_by"
+    },
+    {
+      "from": "Breakdex::BreakdexApp",
+      "to": "sync_providers_config",
+      "type": "configured_by"
+    },
+    {
+      "from": "Breakdex::BreakdexApp",
+      "to": "theme_providers",
+      "type": "configured_by"
+    },
+    {
+      "from": "Breakdex::BreakdexApp",
+      "to": "vision_framework",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::BreakdexSwift",
+      "to": "core_data",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::BreakdexSwift",
+      "to": "info_plist",
+      "type": "configured_by"
+    },
+    {
+      "from": "Breakdex::BreakdexSwift",
+      "to": "swiftui",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::DataStores::AchievementsTable",
+      "to": "achievements_dao",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::DataStores::AchievementsTable",
+      "to": "fsrs_cards_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::DataStores::AchievementsTable",
+      "to": "move_deleted_without_cascade",
+      "type": "breaks_if"
+    },
+    {
+      "from": "Breakdex::DataStores::AchievementsTable",
+      "to": "moves",
+      "type": "foreign_key"
+    },
+    {
+      "from": "Breakdex::DataStores::AchievementsTable",
+      "to": "moves_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::DataStores::AchievementsTable",
+      "to": "reviews_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::DataStores::AchievementsTable",
+      "to": "tier_enum_changes",
+      "type": "breaks_if"
+    },
+    {
+      "from": "Breakdex::DataStores::AssetCopiesTable",
+      "to": "asset_copies_dao",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::DataStores::AssetCopiesTable",
+      "to": "asset_manifest",
+      "type": "foreign_key"
+    },
+    {
+      "from": "Breakdex::DataStores::AssetCopiesTable",
+      "to": "asset_manifest_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::DataStores::AssetCopiesTable",
+      "to": "content_hash_fk_integrity",
+      "type": "breaks_if"
+    },
+    {
+      "from": "Breakdex::DataStores::AssetCopiesTable",
+      "to": "provider_enum_changes",
+      "type": "breaks_if"
+    },
+    {
+      "from": "Breakdex::DataStores::AssetCopiesTable",
+      "to": "status_enum_changes",
+      "type": "breaks_if"
+    },
+    {
+      "from": "Breakdex::DataStores::AssetCopiesTable",
+      "to": "sync_providers_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::DataStores::AssetManifestTable",
+      "to": "asset_copies_table",
+      "type": "writes_to"
+    },
+    {
+      "from": "Breakdex::DataStores::AssetManifestTable",
+      "to": "asset_hash_service",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::DataStores::AssetManifestTable",
+      "to": "asset_manifest_dao",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::DataStores::AssetManifestTable",
+      "to": "combos_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::DataStores::AssetManifestTable",
+      "to": "content_hash_algorithm_changes",
+      "type": "breaks_if"
+    },
+    {
+      "from": "Breakdex::DataStores::AssetManifestTable",
+      "to": "local_path_resolver_breaks",
+      "type": "breaks_if"
+    },
+    {
+      "from": "Breakdex::DataStores::AssetManifestTable",
+      "to": "manifest_corruption",
+      "type": "breaks_if"
+    },
+    {
+      "from": "Breakdex::DataStores::AssetManifestTable",
+      "to": "moves_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::DataStores::AuraLinksTable",
+      "to": "aura_dao",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::DataStores::AuraLinksTable",
+      "to": "cascade_delete_creates_dangling_edges",
+      "type": "breaks_if"
+    },
+    {
+      "from": "Breakdex::DataStores::AuraLinksTable",
+      "to": "move_id_format_changes",
+      "type": "breaks_if"
+    },
+    {
+      "from": "Breakdex::DataStores::AuraLinksTable",
+      "to": "moves",
+      "type": "foreign_key"
+    },
+    {
+      "from": "Breakdex::DataStores::AuraLinksTable",
+      "to": "moves",
+      "type": "foreign_key"
+    },
+    {
+      "from": "Breakdex::DataStores::AuraLinksTable",
+      "to": "moves_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::DataStores::AuraPresetsTable",
+      "to": "aura_dao",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::DataStores::AuraPresetsTable",
+      "to": "aura_links_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::DataStores::AuraPresetsTable",
+      "to": "multiple_defaults_allowed",
+      "type": "breaks_if"
+    },
+    {
+      "from": "Breakdex::DataStores::BattleResultsTable",
+      "to": "battle_dao",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::DataStores::BattleResultsTable",
+      "to": "difficulty_enum_changes",
+      "type": "breaks_if"
+    },
+    {
+      "from": "Breakdex::DataStores::BattleResultsTable",
+      "to": "moves_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::DataStores::ComboMovesTable",
+      "to": "cascade_delete_disabled",
+      "type": "breaks_if"
+    },
+    {
+      "from": "Breakdex::DataStores::ComboMovesTable",
+      "to": "combo_moves_dao",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::DataStores::ComboMovesTable",
+      "to": "combos",
+      "type": "foreign_key"
+    },
+    {
+      "from": "Breakdex::DataStores::ComboMovesTable",
+      "to": "combos_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::DataStores::ComboMovesTable",
+      "to": "moves",
+      "type": "foreign_key"
+    },
+    {
+      "from": "Breakdex::DataStores::ComboMovesTable",
+      "to": "moves_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::DataStores::ComboMovesTable",
+      "to": "sequence_index_gaps",
+      "type": "breaks_if"
+    },
+    {
+      "from": "Breakdex::DataStores::CombosTable",
+      "to": "combo_moves_join_integrity",
+      "type": "breaks_if"
+    },
+    {
+      "from": "Breakdex::DataStores::CombosTable",
+      "to": "combo_moves_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::DataStores::CombosTable",
+      "to": "combos_dao",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::DataStores::CombosTable",
+      "to": "moves_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::DataStores::CombosTable",
+      "to": "name_uniqueness_trigger_dropped",
+      "type": "breaks_if"
+    },
+    {
+      "from": "Breakdex::DataStores::CombosTable",
+      "to": "sync_log_table",
+      "type": "writes_to"
+    },
+    {
+      "from": "Breakdex::DataStores::DeckMovesTable",
+      "to": "cascade_delete_disabled",
+      "type": "breaks_if"
+    },
+    {
+      "from": "Breakdex::DataStores::DeckMovesTable",
+      "to": "decks",
+      "type": "foreign_key"
+    },
+    {
+      "from": "Breakdex::DataStores::DeckMovesTable",
+      "to": "decks_dao",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::DataStores::DeckMovesTable",
+      "to": "decks_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::DataStores::DeckMovesTable",
+      "to": "moves",
+      "type": "foreign_key"
+    },
+    {
+      "from": "Breakdex::DataStores::DeckMovesTable",
+      "to": "moves_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::DataStores::DecksTable",
+      "to": "deck_moves_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::DataStores::DecksTable",
+      "to": "deck_type_enum_changes",
+      "type": "breaks_if"
+    },
+    {
+      "from": "Breakdex::DataStores::DecksTable",
+      "to": "decks_dao",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::DataStores::DecksTable",
+      "to": "filter_criteria_schema_changes",
+      "type": "breaks_if"
+    },
+    {
+      "from": "Breakdex::DataStores::DecksTable",
+      "to": "fsrs_cards_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::DataStores::DecksTable",
+      "to": "moves_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::DataStores::FsrsCardsTable",
+      "to": "combos_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::DataStores::FsrsCardsTable",
+      "to": "entity_type_enum_changes",
+      "type": "breaks_if"
+    },
+    {
+      "from": "Breakdex::DataStores::FsrsCardsTable",
+      "to": "fsrs_algorithm_version_mismatch",
+      "type": "breaks_if"
+    },
+    {
+      "from": "Breakdex::DataStores::FsrsCardsTable",
+      "to": "fsrs_cards_dao",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::DataStores::FsrsCardsTable",
+      "to": "fsrs_service",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::DataStores::FsrsCardsTable",
+      "to": "moves_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::DataStores::FsrsCardsTable",
+      "to": "orphaned_entity_id",
+      "type": "breaks_if"
+    },
+    {
+      "from": "Breakdex::DataStores::LabEntriesTable",
+      "to": "lab_deleted_without_cascade",
+      "type": "breaks_if"
+    },
+    {
+      "from": "Breakdex::DataStores::LabEntriesTable",
+      "to": "labs",
+      "type": "foreign_key"
+    },
+    {
+      "from": "Breakdex::DataStores::LabEntriesTable",
+      "to": "labs_dao",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::DataStores::LabEntriesTable",
+      "to": "labs_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::DataStores::LabMovesTable",
+      "to": "cascade_delete_disabled",
+      "type": "breaks_if"
+    },
+    {
+      "from": "Breakdex::DataStores::LabMovesTable",
+      "to": "labs",
+      "type": "foreign_key"
+    },
+    {
+      "from": "Breakdex::DataStores::LabMovesTable",
+      "to": "labs_dao",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::DataStores::LabMovesTable",
+      "to": "labs_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::DataStores::LabMovesTable",
+      "to": "moves",
+      "type": "foreign_key"
+    },
+    {
+      "from": "Breakdex::DataStores::LabMovesTable",
+      "to": "moves_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::DataStores::LabsTable",
+      "to": "lab_type_enum_changes",
+      "type": "breaks_if"
+    },
+    {
+      "from": "Breakdex::DataStores::LabsTable",
+      "to": "labs_dao",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::DataStores::LabsTable",
+      "to": "status_enum_changes",
+      "type": "breaks_if"
+    },
+    {
+      "from": "Breakdex::DataStores::MilestonesTable",
+      "to": "lab_deleted_without_cascade",
+      "type": "breaks_if"
+    },
+    {
+      "from": "Breakdex::DataStores::MilestonesTable",
+      "to": "labs",
+      "type": "foreign_key"
+    },
+    {
+      "from": "Breakdex::DataStores::MilestonesTable",
+      "to": "labs_dao",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::DataStores::MilestonesTable",
+      "to": "labs_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::DataStores::MovesTable",
+      "to": "drift_migration_fails",
+      "type": "breaks_if"
+    },
+    {
+      "from": "Breakdex::DataStores::MovesTable",
+      "to": "moves_dao",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::DataStores::MovesTable",
+      "to": "name_uniqueness_trigger_dropped",
+      "type": "breaks_if"
+    },
+    {
+      "from": "Breakdex::DataStores::MovesTable",
+      "to": "sync_log_table",
+      "type": "writes_to"
+    },
+    {
+      "from": "Breakdex::DataStores::MovesTable",
+      "to": "video_service",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::DataStores::ReviewsTable",
+      "to": "combos",
+      "type": "foreign_key"
+    },
+    {
+      "from": "Breakdex::DataStores::ReviewsTable",
+      "to": "combos_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::DataStores::ReviewsTable",
+      "to": "fsrs_cards_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::DataStores::ReviewsTable",
+      "to": "moves",
+      "type": "foreign_key"
+    },
+    {
+      "from": "Breakdex::DataStores::ReviewsTable",
+      "to": "moves_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::DataStores::ReviewsTable",
+      "to": "rating_enum_changes",
+      "type": "breaks_if"
+    },
+    {
+      "from": "Breakdex::DataStores::ReviewsTable",
+      "to": "review_type_enum_changes",
+      "type": "breaks_if"
+    },
+    {
+      "from": "Breakdex::DataStores::ReviewsTable",
+      "to": "reviews_dao",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::DataStores::SyncLogTable",
+      "to": "action_enum_changes",
+      "type": "breaks_if"
+    },
+    {
+      "from": "Breakdex::DataStores::SyncLogTable",
+      "to": "combos_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::DataStores::SyncLogTable",
+      "to": "moves_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::DataStores::SyncLogTable",
+      "to": "reviews_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::DataStores::SyncLogTable",
+      "to": "sync_dao",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::DataStores::SyncLogTable",
+      "to": "sync_dao_stops_writing",
+      "type": "breaks_if"
+    },
+    {
+      "from": "Breakdex::DataStores::SyncOperationsTable",
+      "to": "asset_copies_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::DataStores::SyncOperationsTable",
+      "to": "asset_manifest_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::DataStores::SyncOperationsTable",
+      "to": "operation_type_enum_changes",
+      "type": "breaks_if"
+    },
+    {
+      "from": "Breakdex::DataStores::SyncOperationsTable",
+      "to": "provider_id_fk_integrity",
+      "type": "breaks_if"
+    },
+    {
+      "from": "Breakdex::DataStores::SyncOperationsTable",
+      "to": "status_enum_changes",
+      "type": "breaks_if"
+    },
+    {
+      "from": "Breakdex::DataStores::SyncOperationsTable",
+      "to": "sync_operations_dao",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::DataStores::SyncOperationsTable",
+      "to": "sync_providers_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::DataStores::SyncProvidersTable",
+      "to": "asset_copies_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::DataStores::SyncProvidersTable",
+      "to": "config_json_schema_changes",
+      "type": "breaks_if"
+    },
+    {
+      "from": "Breakdex::DataStores::SyncProvidersTable",
+      "to": "provider_type_enum_changes",
+      "type": "breaks_if"
+    },
+    {
+      "from": "Breakdex::DataStores::SyncProvidersTable",
+      "to": "sync_providers_dao",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::DesignSystem::VisualLanguage",
+      "to": "accent_color_provider",
+      "type": "configured_by"
+    },
+    {
+      "from": "Breakdex::DesignSystem::VisualLanguage",
+      "to": "color_token_names_change",
+      "type": "breaks_if"
+    },
+    {
+      "from": "Breakdex::DesignSystem::VisualLanguage",
+      "to": "every_screen",
+      "type": "renders_with"
+    },
+    {
+      "from": "Breakdex::DesignSystem::VisualLanguage",
+      "to": "font_asset_missing",
+      "type": "breaks_if"
+    },
+    {
+      "from": "Breakdex::DesignSystem::VisualLanguage",
+      "to": "learning_state_colors_provider",
+      "type": "configured_by"
+    },
+    {
+      "from": "Breakdex::DesignSystem::VisualLanguage",
+      "to": "theme_builder_logic_changes",
+      "type": "breaks_if"
+    },
+    {
+      "from": "Breakdex::DesignSystem::VisualLanguage",
+      "to": "theme_setting_provider",
+      "type": "configured_by"
+    },
+    {
+      "from": "Breakdex::DesignTokens::ColorSystem",
+      "to": "accent_color_provider",
+      "type": "configured_by"
+    },
+    {
+      "from": "Breakdex::DesignTokens::ColorSystem",
+      "to": "accent_value_fails_contrast_check",
+      "type": "breaks_if"
+    },
+    {
+      "from": "Breakdex::DesignTokens::ColorSystem",
+      "to": "learning_state_colors_provider",
+      "type": "configured_by"
+    },
+    {
+      "from": "Breakdex::DesignTokens::ColorSystem",
+      "to": "mode_missing_required_surface_key",
+      "type": "breaks_if"
+    },
+    {
+      "from": "Breakdex::DesignTokens::ColorSystem",
+      "to": "theme_setting_provider",
+      "type": "configured_by"
+    },
+    {
+      "from": "Breakdex::DesignTokens::ColorSystem",
+      "to": "token_key_renamed_without_migration",
+      "type": "breaks_if"
+    },
+    {
+      "from": "Breakdex::DesignTokens::Depth",
+      "to": "depth_level_missing_required_key",
+      "type": "breaks_if"
+    },
+    {
+      "from": "Breakdex::DesignTokens::Depth",
+      "to": "depth_provider",
+      "type": "configured_by"
+    },
+    {
+      "from": "Breakdex::DesignTokens::Depth",
+      "to": "reduced_motion_provider",
+      "type": "configured_by"
+    },
+    {
+      "from": "Breakdex::DesignTokens::Depth",
+      "to": "shadow_color_format_invalid",
+      "type": "breaks_if"
+    },
+    {
+      "from": "Breakdex::DesignTokens::Depth",
+      "to": "z_index_values_overlap",
+      "type": "breaks_if"
+    },
+    {
+      "from": "Breakdex::DesignTokens::Spacing",
+      "to": "accessibility_text_scale_provider",
+      "type": "configured_by"
+    },
+    {
+      "from": "Breakdex::DesignTokens::Spacing",
+      "to": "media_query_provider",
+      "type": "configured_by"
+    },
+    {
+      "from": "Breakdex::DesignTokens::Spacing",
+      "to": "radius_scale_inverted",
+      "type": "breaks_if"
+    },
+    {
+      "from": "Breakdex::DesignTokens::Spacing",
+      "to": "screen_edge_removed_causing_edge_to_edge_bleed",
+      "type": "breaks_if"
+    },
+    {
+      "from": "Breakdex::DesignTokens::Spacing",
+      "to": "spacing_value_changed_without_visual_audit",
+      "type": "breaks_if"
+    },
+    {
+      "from": "Breakdex::DesignTokens::Typography",
+      "to": "font_asset_missing_from_pubspec",
+      "type": "breaks_if"
+    },
+    {
+      "from": "Breakdex::DesignTokens::Typography",
+      "to": "font_family_provider",
+      "type": "configured_by"
+    },
+    {
+      "from": "Breakdex::DesignTokens::Typography",
+      "to": "line_height_removed_causing_text_overlap",
+      "type": "breaks_if"
+    },
+    {
+      "from": "Breakdex::DesignTokens::Typography",
+      "to": "scale_key_renamed_without_updating_widgets",
+      "type": "breaks_if"
+    },
+    {
+      "from": "Breakdex::DesignTokens::Typography",
+      "to": "text_scale_factor_provider",
+      "type": "configured_by"
+    },
+    {
+      "from": "Breakdex::Experimental::Battle",
+      "to": "battle_results_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::Experimental::Battle",
+      "to": "battle_results_table",
+      "type": "writes_to"
+    },
+    {
+      "from": "Breakdex::Experimental::Battle",
+      "to": "moves_dao",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::Experimental::Battle",
+      "to": "moves_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::Experimental::Lab",
+      "to": "lab_entries_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::Experimental::Lab",
+      "to": "lab_entries_table",
+      "type": "writes_to"
+    },
+    {
+      "from": "Breakdex::Experimental::Lab",
+      "to": "lab_moves_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::Experimental::Lab",
+      "to": "lab_moves_table",
+      "type": "writes_to"
+    },
+    {
+      "from": "Breakdex::Experimental::Lab",
+      "to": "labs_dao",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::Experimental::Lab",
+      "to": "labs_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::Experimental::Lab",
+      "to": "labs_table",
+      "type": "writes_to"
+    },
+    {
+      "from": "Breakdex::Experimental::Lab",
+      "to": "moves_dao",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::Experimental::Lab",
+      "to": "moves_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::FlowGraph::AuraNetwork",
+      "to": "aura_dao",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::FlowGraph::AuraNetwork",
+      "to": "aura_dao_test",
+      "type": "validated_by"
+    },
+    {
+      "from": "Breakdex::FlowGraph::AuraNetwork",
+      "to": "aura_links_schema_changes",
+      "type": "breaks_if"
+    },
+    {
+      "from": "Breakdex::FlowGraph::AuraNetwork",
+      "to": "aura_links_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::FlowGraph::AuraNetwork",
+      "to": "aura_links_table",
+      "type": "writes_to"
+    },
+    {
+      "from": "Breakdex::FlowGraph::AuraNetwork",
+      "to": "aura_presets_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::FlowGraph::AuraNetwork",
+      "to": "aura_presets_table",
+      "type": "writes_to"
+    },
+    {
+      "from": "Breakdex::FlowGraph::AuraNetwork",
+      "to": "category_cluster_provider",
+      "type": "renders_with"
+    },
+    {
+      "from": "Breakdex::FlowGraph::AuraNetwork",
+      "to": "flow_screen",
+      "type": "renders_with"
+    },
+    {
+      "from": "Breakdex::FlowGraph::AuraNetwork",
+      "to": "maestro_flow_clarity",
+      "type": "validated_by"
+    },
+    {
+      "from": "Breakdex::FlowGraph::AuraNetwork",
+      "to": "move_graph_provider",
+      "type": "renders_with"
+    },
+    {
+      "from": "Breakdex::FlowGraph::AuraNetwork",
+      "to": "move_id_format_changes",
+      "type": "breaks_if"
+    },
+    {
+      "from": "Breakdex::FlowGraph::AuraNetwork",
+      "to": "moves_dao",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::FlowGraph::AuraNetwork",
+      "to": "moves_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::Identity::BreakdexIdentity",
+      "to": "AssetSyncEngine",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::Identity::BreakdexIdentity",
+      "to": "MemoryMachine",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::Identity::BreakdexIdentity",
+      "to": "MovementJournal",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::Identity::BreakdexIdentity",
+      "to": "VisualLanguage",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::Identity::MemoryMachine",
+      "to": "FlashcardReview",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::Identity::MemoryMachine",
+      "to": "FsrsScheduler",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::Identity::MemoryMachine",
+      "to": "ProgressDashboard",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::Identity::MemoryMachine",
+      "to": "achievements_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::Identity::MemoryMachine",
+      "to": "fsrs_cards_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::Identity::MemoryMachine",
+      "to": "fsrs_config",
+      "type": "configured_by"
+    },
+    {
+      "from": "Breakdex::Identity::MemoryMachine",
+      "to": "milestones_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::Identity::MemoryMachine",
+      "to": "review_session_provider",
+      "type": "configured_by"
+    },
+    {
+      "from": "Breakdex::Identity::MemoryMachine",
+      "to": "reviews_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::Identity::MovementJournal",
+      "to": "AuraNetwork",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::Identity::MovementJournal",
+      "to": "Battle",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::Identity::MovementJournal",
+      "to": "ComboSequencer",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::Identity::MovementJournal",
+      "to": "Lab",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::Identity::MovementJournal",
+      "to": "MoveLibrary",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::Identity::MovementJournal",
+      "to": "aura_links_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::Identity::MovementJournal",
+      "to": "combos_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::Identity::MovementJournal",
+      "to": "labs_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::Identity::MovementJournal",
+      "to": "moves_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::Identity::MovementJournal",
+      "to": "native_video_import_plugin",
+      "type": "configured_by"
+    },
+    {
+      "from": "Breakdex::Identity::MovementJournal",
+      "to": "video_service",
+      "type": "configured_by"
+    },
+    {
+      "from": "Breakdex::Motion::CelebrationOverlay",
+      "to": "flashcard_review_screen",
+      "type": "renders_with"
+    },
+    {
+      "from": "Breakdex::Motion::CelebrationOverlay",
+      "to": "review_card_display_settings_provider",
+      "type": "configured_by"
+    },
+    {
+      "from": "Breakdex::Motion::MotionCurves",
+      "to": "every_screen",
+      "type": "renders_with"
+    },
+    {
+      "from": "Breakdex::Motion::MotionCurves",
+      "to": "theme_setting_provider",
+      "type": "configured_by"
+    },
+    {
+      "from": "Breakdex::Motion::MotionTiming",
+      "to": "every_screen",
+      "type": "renders_with"
+    },
+    {
+      "from": "Breakdex::Motion::MotionTiming",
+      "to": "theme_setting_provider",
+      "type": "configured_by"
+    },
+    {
+      "from": "Breakdex::Motion::NavigationMotion",
+      "to": "combo_detail_screen",
+      "type": "renders_with"
+    },
+    {
+      "from": "Breakdex::Motion::NavigationMotion",
+      "to": "flashcard_review_screen",
+      "type": "renders_with"
+    },
+    {
+      "from": "Breakdex::Motion::NavigationMotion",
+      "to": "flow_screen",
+      "type": "renders_with"
+    },
+    {
+      "from": "Breakdex::Motion::NavigationMotion",
+      "to": "go_router",
+      "type": "configured_by"
+    },
+    {
+      "from": "Breakdex::Motion::NavigationMotion",
+      "to": "lab_screen",
+      "type": "renders_with"
+    },
+    {
+      "from": "Breakdex::Motion::NavigationMotion",
+      "to": "move_list_screen",
+      "type": "renders_with"
+    },
+    {
+      "from": "Breakdex::Motion::NavigationMotion",
+      "to": "settings_screen",
+      "type": "renders_with"
+    },
+    {
+      "from": "Breakdex::Motion::NavigationMotion",
+      "to": "stats_screen",
+      "type": "renders_with"
+    },
+    {
+      "from": "Breakdex::Motion::NavigationMotion",
+      "to": "theme_setting_provider",
+      "type": "configured_by"
+    },
+    {
+      "from": "Breakdex::Motion::PressableFeedback",
+      "to": "combo_detail_screen",
+      "type": "renders_with"
+    },
+    {
+      "from": "Breakdex::Motion::PressableFeedback",
+      "to": "flashcard_review_screen",
+      "type": "renders_with"
+    },
+    {
+      "from": "Breakdex::Motion::PressableFeedback",
+      "to": "flow_screen",
+      "type": "renders_with"
+    },
+    {
+      "from": "Breakdex::Motion::PressableFeedback",
+      "to": "move_list_screen",
+      "type": "renders_with"
+    },
+    {
+      "from": "Breakdex::Motion::PressableFeedback",
+      "to": "stats_screen",
+      "type": "renders_with"
+    },
+    {
+      "from": "Breakdex::Motion::PressableFeedback",
+      "to": "theme_setting_provider",
+      "type": "configured_by"
+    },
+    {
+      "from": "Breakdex::Motion::StreakBurst",
+      "to": "flashcard_review_screen",
+      "type": "renders_with"
+    },
+    {
+      "from": "Breakdex::Motion::StreakBurst",
+      "to": "review_session_provider",
+      "type": "configured_by"
+    },
+    {
+      "from": "Breakdex::Motion::StreakBurst",
+      "to": "stats_screen",
+      "type": "renders_with"
+    },
+    {
+      "from": "Breakdex::NativeBridge::AppPaths",
+      "to": "app_storage_paths_service",
+      "type": "touches"
+    },
+    {
+      "from": "Breakdex::NativeBridge::ICloudSync",
+      "to": "icloud_drive",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::NativeBridge::ICloudSync",
+      "to": "icloud_setup_service",
+      "type": "touches"
+    },
+    {
+      "from": "Breakdex::NativeBridge::SceneKit3D",
+      "to": "scene_3d_view_widget",
+      "type": "touches"
+    },
+    {
+      "from": "Breakdex::NativeBridge::SceneKit3D",
+      "to": "scenekit",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::NativeBridge::VideoAlbum",
+      "to": "managed_album_reconciliation_service",
+      "type": "touches"
+    },
+    {
+      "from": "Breakdex::NativeBridge::VideoAlbum",
+      "to": "photos_framework",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::NativeBridge::VideoExport",
+      "to": "av_asset_export_session",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::NativeBridge::VideoExport",
+      "to": "share_sheet",
+      "type": "touches"
+    },
+    {
+      "from": "Breakdex::NativeBridge::VideoExport",
+      "to": "video_editor_screen",
+      "type": "touches"
+    },
+    {
+      "from": "Breakdex::NativeBridge::VideoImport",
+      "to": "add_move_flow",
+      "type": "touches"
+    },
+    {
+      "from": "Breakdex::NativeBridge::VideoImport",
+      "to": "av_foundation",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::NativeBridge::VideoImport",
+      "to": "ph_picker",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::NativeBridge::VideoImport",
+      "to": "video_service",
+      "type": "touches"
+    },
+    {
+      "from": "Breakdex::NativeBridge::VisionML",
+      "to": "move_analysis_screen",
+      "type": "touches"
+    },
+    {
+      "from": "Breakdex::NativeBridge::VisionML",
+      "to": "vision_framework",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::ReviewEngine::FlashcardReview",
+      "to": "Arsenal_MoveLibrary",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::ReviewEngine::FlashcardReview",
+      "to": "FsrsScheduler",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::ReviewEngine::FlashcardReview",
+      "to": "category_filter_logic_changes",
+      "type": "breaks_if"
+    },
+    {
+      "from": "Breakdex::ReviewEngine::FlashcardReview",
+      "to": "celebration_overlay",
+      "type": "renders_with"
+    },
+    {
+      "from": "Breakdex::ReviewEngine::FlashcardReview",
+      "to": "combos_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::ReviewEngine::FlashcardReview",
+      "to": "flashcard_review_screen",
+      "type": "renders_with"
+    },
+    {
+      "from": "Breakdex::ReviewEngine::FlashcardReview",
+      "to": "fsrs_cards_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::ReviewEngine::FlashcardReview",
+      "to": "fsrs_cards_table",
+      "type": "writes_to"
+    },
+    {
+      "from": "Breakdex::ReviewEngine::FlashcardReview",
+      "to": "fsrs_scheduler_breaks",
+      "type": "breaks_if"
+    },
+    {
+      "from": "Breakdex::ReviewEngine::FlashcardReview",
+      "to": "maestro_review_full_cycle",
+      "type": "validated_by"
+    },
+    {
+      "from": "Breakdex::ReviewEngine::FlashcardReview",
+      "to": "moves_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::ReviewEngine::FlashcardReview",
+      "to": "review_card_display_settings_provider",
+      "type": "configured_by"
+    },
+    {
+      "from": "Breakdex::ReviewEngine::FlashcardReview",
+      "to": "reviewable_item_polymorphism_changes",
+      "type": "breaks_if"
+    },
+    {
+      "from": "Breakdex::ReviewEngine::FlashcardReview",
+      "to": "reviews_table",
+      "type": "writes_to"
+    },
+    {
+      "from": "Breakdex::ReviewEngine::FlashcardReview",
+      "to": "state_pill",
+      "type": "renders_with"
+    },
+    {
+      "from": "Breakdex::ReviewEngine::FlashcardReview",
+      "to": "video_player_widget",
+      "type": "renders_with"
+    },
+    {
+      "from": "Breakdex::ReviewEngine::FlashcardReview",
+      "to": "video_service",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::ReviewEngine::FsrsScheduler",
+      "to": "entity_type_polymorphism_breaks",
+      "type": "breaks_if"
+    },
+    {
+      "from": "Breakdex::ReviewEngine::FsrsScheduler",
+      "to": "filtered_review_moves_provider",
+      "type": "configured_by"
+    },
+    {
+      "from": "Breakdex::ReviewEngine::FsrsScheduler",
+      "to": "fsrs_cards_schema_changes",
+      "type": "breaks_if"
+    },
+    {
+      "from": "Breakdex::ReviewEngine::FsrsScheduler",
+      "to": "fsrs_cards_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::ReviewEngine::FsrsScheduler",
+      "to": "fsrs_cards_table",
+      "type": "writes_to"
+    },
+    {
+      "from": "Breakdex::ReviewEngine::FsrsScheduler",
+      "to": "fsrs_library",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::ReviewEngine::FsrsScheduler",
+      "to": "fsrs_library_upgrade_changes_algorithm",
+      "type": "breaks_if"
+    },
+    {
+      "from": "Breakdex::ReviewEngine::FsrsScheduler",
+      "to": "review_session_provider",
+      "type": "configured_by"
+    },
+    {
+      "from": "Breakdex::ReviewEngine::FsrsScheduler",
+      "to": "reviews_table",
+      "type": "writes_to"
+    },
+    {
+      "from": "Breakdex::Screens::Modals::AuthScreen",
+      "to": "Clerk_Supabase_auth",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::Screens::Modals::BattleScreen",
+      "to": "battle_results_table",
+      "type": "writes_to"
+    },
+    {
+      "from": "Breakdex::Screens::Modals::BattleScreen",
+      "to": "moves_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::Screens::Modals::ComboDetailScreen",
+      "to": "combo_moves_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::Screens::Modals::ComboDetailScreen",
+      "to": "combos_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::Screens::Modals::ComboDetailScreen",
+      "to": "moves_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::Screens::Modals::CreateComboScreen",
+      "to": "combo_moves_table",
+      "type": "writes_to"
+    },
+    {
+      "from": "Breakdex::Screens::Modals::CreateComboScreen",
+      "to": "combos_table",
+      "type": "writes_to"
+    },
+    {
+      "from": "Breakdex::Screens::Modals::CreateComboScreen",
+      "to": "moves_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::Screens::Modals::FreeSpaceScreen",
+      "to": "asset_copies_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::Screens::Modals::FreeSpaceScreen",
+      "to": "asset_manifest_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::Screens::Modals::MoveAnalysisScreen",
+      "to": "NativeBridge_VisionML",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::Screens::Modals::MoveDetailScreen",
+      "to": "fsrs_cards_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::Screens::Modals::MoveDetailScreen",
+      "to": "moves_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::Screens::Modals::MoveDetailScreen",
+      "to": "reviews_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::Screens::Modals::RecentlyDeletedScreen",
+      "to": "moves_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::Screens::Modals::RecentlyDeletedScreen",
+      "to": "moves_table",
+      "type": "writes_to"
+    },
+    {
+      "from": "Breakdex::Screens::Modals::SettingsScreen",
+      "to": "shared_preferences",
+      "type": "configured_by"
+    },
+    {
+      "from": "Breakdex::Screens::Modals::SyncProvidersScreen",
+      "to": "sync_providers_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::Screens::Modals::SyncProvidersScreen",
+      "to": "sync_providers_table",
+      "type": "writes_to"
+    },
+    {
+      "from": "Breakdex::Screens::Modals::SyncStatusScreen",
+      "to": "asset_copies_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::Screens::Modals::SyncStatusScreen",
+      "to": "sync_operations_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::Screens::Modals::VideoEditorScreen",
+      "to": "NativeBridge_VideoExport",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::Screens::Tabs::FlashcardReviewScreen",
+      "to": "FsrsScheduler",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::Screens::Tabs::FlashcardReviewScreen",
+      "to": "MoveLibrary",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::Screens::Tabs::FlashcardReviewScreen",
+      "to": "VideoService",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::Screens::Tabs::FlashcardReviewScreen",
+      "to": "combos_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::Screens::Tabs::FlashcardReviewScreen",
+      "to": "fsrs_cards_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::Screens::Tabs::FlashcardReviewScreen",
+      "to": "fsrs_cards_table",
+      "type": "writes_to"
+    },
+    {
+      "from": "Breakdex::Screens::Tabs::FlashcardReviewScreen",
+      "to": "moves_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::Screens::Tabs::FlashcardReviewScreen",
+      "to": "review_card_display_settings_provider",
+      "type": "configured_by"
+    },
+    {
+      "from": "Breakdex::Screens::Tabs::FlashcardReviewScreen",
+      "to": "reviews_table",
+      "type": "writes_to"
+    },
+    {
+      "from": "Breakdex::Screens::Tabs::FlowScreen",
+      "to": "AuraNetwork",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::Screens::Tabs::FlowScreen",
+      "to": "aura_links_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::Screens::Tabs::FlowScreen",
+      "to": "aura_links_table",
+      "type": "writes_to"
+    },
+    {
+      "from": "Breakdex::Screens::Tabs::FlowScreen",
+      "to": "aura_presets_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::Screens::Tabs::FlowScreen",
+      "to": "moves_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::Screens::Tabs::LabScreen",
+      "to": "Lab",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::Screens::Tabs::LabScreen",
+      "to": "lab_entries_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::Screens::Tabs::LabScreen",
+      "to": "lab_entries_table",
+      "type": "writes_to"
+    },
+    {
+      "from": "Breakdex::Screens::Tabs::LabScreen",
+      "to": "lab_moves_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::Screens::Tabs::LabScreen",
+      "to": "lab_moves_table",
+      "type": "writes_to"
+    },
+    {
+      "from": "Breakdex::Screens::Tabs::LabScreen",
+      "to": "labs_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::Screens::Tabs::LabScreen",
+      "to": "labs_table",
+      "type": "writes_to"
+    },
+    {
+      "from": "Breakdex::Screens::Tabs::LabScreen",
+      "to": "moves_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::Screens::Tabs::MoveListScreen",
+      "to": "MoveLibrary",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::Screens::Tabs::MoveListScreen",
+      "to": "VideoService",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::Screens::Tabs::MoveListScreen",
+      "to": "combos_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::Screens::Tabs::MoveListScreen",
+      "to": "fsrs_cards_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::Screens::Tabs::MoveListScreen",
+      "to": "moves_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::Screens::Tabs::StatsScreen",
+      "to": "ProgressDashboard",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::Screens::Tabs::StatsScreen",
+      "to": "achievements_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::Screens::Tabs::StatsScreen",
+      "to": "fsrs_cards_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::Screens::Tabs::StatsScreen",
+      "to": "moves_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::Screens::Tabs::StatsScreen",
+      "to": "reviews_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::SyncInfrastructure::AssetSyncEngine",
+      "to": "asset_copies_table",
+      "type": "writes_to"
+    },
+    {
+      "from": "Breakdex::SyncInfrastructure::AssetSyncEngine",
+      "to": "asset_hash_service",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::SyncInfrastructure::AssetSyncEngine",
+      "to": "asset_hash_service_test",
+      "type": "validated_by"
+    },
+    {
+      "from": "Breakdex::SyncInfrastructure::AssetSyncEngine",
+      "to": "asset_manifest_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::SyncInfrastructure::AssetSyncEngine",
+      "to": "asset_manifest_table",
+      "type": "writes_to"
+    },
+    {
+      "from": "Breakdex::SyncInfrastructure::AssetSyncEngine",
+      "to": "background_sync_manager",
+      "type": "configured_by"
+    },
+    {
+      "from": "Breakdex::SyncInfrastructure::AssetSyncEngine",
+      "to": "cloud_provider_api_changes",
+      "type": "breaks_if"
+    },
+    {
+      "from": "Breakdex::SyncInfrastructure::AssetSyncEngine",
+      "to": "cloud_provider_interface",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::SyncInfrastructure::AssetSyncEngine",
+      "to": "combos_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::SyncInfrastructure::AssetSyncEngine",
+      "to": "combos_table",
+      "type": "writes_to"
+    },
+    {
+      "from": "Breakdex::SyncInfrastructure::AssetSyncEngine",
+      "to": "content_hash_algorithm_changes",
+      "type": "breaks_if"
+    },
+    {
+      "from": "Breakdex::SyncInfrastructure::AssetSyncEngine",
+      "to": "integrity_verifier_test",
+      "type": "validated_by"
+    },
+    {
+      "from": "Breakdex::SyncInfrastructure::AssetSyncEngine",
+      "to": "manifest_format_changes",
+      "type": "breaks_if"
+    },
+    {
+      "from": "Breakdex::SyncInfrastructure::AssetSyncEngine",
+      "to": "manifest_serializer",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::SyncInfrastructure::AssetSyncEngine",
+      "to": "manifest_serializer_test",
+      "type": "validated_by"
+    },
+    {
+      "from": "Breakdex::SyncInfrastructure::AssetSyncEngine",
+      "to": "moves_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::SyncInfrastructure::AssetSyncEngine",
+      "to": "moves_table",
+      "type": "writes_to"
+    },
+    {
+      "from": "Breakdex::SyncInfrastructure::AssetSyncEngine",
+      "to": "network_policy",
+      "type": "configured_by"
+    },
+    {
+      "from": "Breakdex::SyncInfrastructure::AssetSyncEngine",
+      "to": "network_policy_test",
+      "type": "validated_by"
+    },
+    {
+      "from": "Breakdex::SyncInfrastructure::AssetSyncEngine",
+      "to": "reviews_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::SyncInfrastructure::AssetSyncEngine",
+      "to": "reviews_table",
+      "type": "writes_to"
+    },
+    {
+      "from": "Breakdex::SyncInfrastructure::AssetSyncEngine",
+      "to": "safety_guard_test",
+      "type": "validated_by"
+    },
+    {
+      "from": "Breakdex::SyncInfrastructure::AssetSyncEngine",
+      "to": "supabase_client",
+      "type": "depends_on"
+    },
+    {
+      "from": "Breakdex::SyncInfrastructure::AssetSyncEngine",
+      "to": "supabase_migration_fails",
+      "type": "breaks_if"
+    },
+    {
+      "from": "Breakdex::SyncInfrastructure::AssetSyncEngine",
+      "to": "sync_connectivity_trigger_provider",
+      "type": "configured_by"
+    },
+    {
+      "from": "Breakdex::SyncInfrastructure::AssetSyncEngine",
+      "to": "sync_log_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::SyncInfrastructure::AssetSyncEngine",
+      "to": "sync_operations_table",
+      "type": "writes_to"
+    },
+    {
+      "from": "Breakdex::SyncInfrastructure::AssetSyncEngine",
+      "to": "tombstone_cleaner_test",
+      "type": "validated_by"
+    },
+    {
+      "from": "Breakdex::SyncInfrastructure::ManagedAlbum",
+      "to": "album_plugin_channel_mismatch",
+      "type": "breaks_if"
+    },
+    {
+      "from": "Breakdex::SyncInfrastructure::ManagedAlbum",
+      "to": "ios_photos_app",
+      "type": "touches"
+    },
+    {
+      "from": "Breakdex::SyncInfrastructure::ManagedAlbum",
+      "to": "moves_table",
+      "type": "reads_from"
+    },
+    {
+      "from": "Breakdex::SyncInfrastructure::ManagedAlbum",
+      "to": "moves_table",
+      "type": "writes_to"
+    },
+    {
+      "from": "Breakdex::SyncInfrastructure::ManagedAlbum",
+      "to": "photos_framework_api_changes",
+      "type": "breaks_if"
+    },
+    {
+      "from": "Breakdex::SyncInfrastructure::ManagedAlbum",
+      "to": "video_album_plugin",
+      "type": "depends_on"
+    }
+  ]
+}

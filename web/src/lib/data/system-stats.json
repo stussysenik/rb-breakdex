@@ -1,0 +1,109 @@
+{
+  "clusters": {
+    "Analytics": {
+      "count": 1,
+      "kinds": [
+        "feature"
+      ]
+    },
+    "Arsenal": {
+      "count": 2,
+      "kinds": [
+        "feature"
+      ]
+    },
+    "DataStores": {
+      "count": 20,
+      "kinds": [
+        "table"
+      ]
+    },
+    "DesignSystem": {
+      "count": 1,
+      "kinds": [
+        "theme"
+      ]
+    },
+    "DesignTokens": {
+      "count": 4,
+      "kinds": [
+        "token"
+      ]
+    },
+    "Experimental": {
+      "count": 2,
+      "kinds": [
+        "feature"
+      ]
+    },
+    "FlowGraph": {
+      "count": 1,
+      "kinds": [
+        "feature"
+      ]
+    },
+    "Identity": {
+      "count": 3,
+      "kinds": [
+        "system"
+      ]
+    },
+    "Modals": {
+      "count": 12,
+      "kinds": [
+        "screen"
+      ]
+    },
+    "Motion": {
+      "count": 6,
+      "kinds": [
+        "animation"
+      ]
+    },
+    "NativeBridge": {
+      "count": 7,
+      "kinds": [
+        "plugin"
+      ]
+    },
+    "ReviewEngine": {
+      "count": 2,
+      "kinds": [
+        "feature",
+        "service"
+      ]
+    },
+    "SyncInfrastructure": {
+      "count": 2,
+      "kinds": [
+        "service"
+      ]
+    },
+    "Tabs": {
+      "count": 5,
+      "kinds": [
+        "screen"
+      ]
+    }
+  },
+  "cycles": 0,
+  "edgeTypes": {
+    "breaksIf": 77,
+    "configuredBy": 41,
+    "dependsOn": 89,
+    "editedBy": 3,
+    "foreignKey": 14,
+    "readsFrom": 104,
+    "rendersWith": 33,
+    "touches": 11,
+    "validatedBy": 16,
+    "writesTo": 36
+  },
+  "totalAnimations": 6,
+  "totalClusters": 14,
+  "totalComponents": 70,
+  "totalEdges": 424,
+  "totalScreens": 17,
+  "totalTables": 20,
+  "totalTokens": 4
+}

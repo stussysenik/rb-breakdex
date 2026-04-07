@@ -1,0 +1,4865 @@
+[
+  {
+    "breaksIf": [
+      "review_schema_changes",
+      "fsrs_state_enum_changes"
+    ],
+    "cluster": "Analytics",
+    "configuredBy": [
+      "stats_bundle_provider"
+    ],
+    "controlledBy": [
+      "stats_bundle_provider"
+    ],
+    "dependsOn": [
+      "reviews_dao",
+      "fsrs_cards_dao",
+      "moves_dao"
+    ],
+    "failureModes": [
+      "Stale data if provider cache doesn't invalidate after review writes"
+    ],
+    "kind": "feature",
+    "name": "Breakdex::Analytics::ProgressDashboard",
+    "owns": [
+      "achievements_table",
+      "milestones_table"
+    ],
+    "purpose": "Learning analytics — retention curves, card state distribution, activity timeline",
+    "reads": [
+      "reviews_table",
+      "fsrs_cards_table",
+      "moves_table",
+      "achievements_table",
+      "milestones_table"
+    ],
+    "readsFrom": [
+      "reviews_table",
+      "fsrs_cards_table",
+      "moves_table",
+      "achievements_table",
+      "milestones_table"
+    ],
+    "rendersWith": [
+      "stats_screen",
+      "move_analysis_screen"
+    ],
+    "routes": [
+      "/progress",
+      "/move-analysis"
+    ],
+    "safeChangeNotes": [
+      "Stats display formatting is read-only — safe to modify without regression risk"
+    ],
+    "sourceLocation": {
+      "file": "lib/breakdex/architecture.rb",
+      "lineStart": 287
+    },
+    "validatedBy": [
+      "stats_bundle_provider_tests"
+    ],
+    "writes": [
+      "achievements_table",
+      "milestones_table"
+    ],
+    "writesTo": [
+      "achievements_table",
+      "milestones_table"
+    ]
+  },
+  {
+    "breaksIf": [
+      "combo_moves_join_changes",
+      "move_deletion_without_cascade"
+    ],
+    "cluster": "Arsenal",
+    "controlledBy": [],
+    "dependsOn": [
+      "combos_dao",
+      "combo_moves_dao",
+      "MoveLibrary"
+    ],
+    "failureModes": [
+      "Broken if move deleted without cascade cleanup"
+    ],
+    "kind": "feature",
+    "name": "Breakdex::Arsenal::ComboSequencer",
+    "owns": [
+      "combos_table",
+      "combo_moves_table"
+    ],
+    "purpose": "Ordered sequences of moves with transition visualization",
+    "reads": [
+      "combos_table",
+      "combo_moves_table",
+      "moves_table"
+    ],
+    "readsFrom": [
+      "combos_table",
+      "combo_moves_table",
+      "moves_table"
+    ],
+    "rendersWith": [
+      "combo_detail_screen",
+      "create_combo_screen",
+      "combo_timeline_view"
+    ],
+    "routes": [
+      "/moves/combo/:id",
+      "/create-combo"
+    ],
+    "safeChangeNotes": [
+      "Combo timeline view is a self-contained widget"
+    ],
+    "sourceLocation": {
+      "file": "lib/breakdex/architecture.rb",
+      "lineStart": 128
+    },
+    "touches": [
+      "aura_links_table"
+    ],
+    "validatedBy": [
+      "combos_dao_test"
+    ],
+    "writes": [
+      "combos_table",
+      "combo_moves_table"
+    ],
+    "writesTo": [
+      "combos_table",
+      "combo_moves_table"
+    ]
+  },
+  {
+    "answers": {
+      "how do I add a move?": {
+        "flow": "add_move_flow",
+        "touches": [
+          "moves_table",
+          "video_service",
+          "native_video_import_plugin",
+          "sync_dao"
+        ],
+        "ui": [
+          "bottom_sheet_picker",
+          "camera_capture",
+          "photos_picker",
+          "files_picker"
+        ]
+      },
+      "how do I display moves?": {
+        "persistedIn": "shared_preferences",
+        "screen": "move_list_screen",
+        "segments": [
+          "moves",
+          "combos"
+        ],
+        "viewModes": [
+          "list",
+          "grid"
+        ]
+      },
+      "what if I delete a move?": "Soft archive (archivedAt + reason), hidden from all lists, FSRS card orphaned, combo membership broken unless cascade, video retained for 30-day grace, then hard delete + sync tombstone",
+      "what tables does this touch?": [
+        "moves_table",
+        "fsrs_cards_table",
+        "combos_table",
+        "combo_moves_table",
+        "sync_log_table",
+        "asset_manifest_table"
+      ]
+    },
+    "breaksIf": [
+      "moves_table_schema_changes",
+      "video_path_resolver_breaks",
+      "drift_migration_fails"
+    ],
+    "cluster": "Arsenal",
+    "configuredBy": [
+      "view_mode_provider",
+      "search_query_provider",
+      "arsenal_segment_provider"
+    ],
+    "controlledBy": [
+      "view_mode_provider",
+      "search_query_provider",
+      "arsenal_segment_provider"
+    ],
+    "dependsOn": [
+      "moves_dao",
+      "video_service",
+      "native_video_import_plugin"
+    ],
+    "editedBy": [
+      "add_move_flow",
+      "video_editor_screen",
+      "settings_categories"
+    ],
+    "failureModes": [
+      "Empty state if database connection fails on startup"
+    ],
+    "invariants": [
+      {
+        "enforcedBy": "sqlite_trigger",
+        "rule": "Move names are unique (case-insensitive) across moves AND combos"
+      },
+      {
+        "enforcedBy": "video_path_resolver",
+        "rule": "Video paths stored as relative, resolved to absolute at read time"
+      },
+      {
+        "enforcedBy": "fsrs_cards_dao_ensure_card",
+        "rule": "Every move gets an FSRS card on first review, not on creation"
+      }
+    ],
+    "kind": "feature",
+    "name": "Breakdex::Arsenal::MoveLibrary",
+    "owns": [
+      "moves_table"
+    ],
+    "preferences": [
+      {
+        "over": "moves_dao_direct",
+        "reason": "Repository wraps sync logging — DAO skips it",
+        "use": "move_repository"
+      },
+      {
+        "over": "get_all_future",
+        "reason": "Streams auto-rebuild UI on database changes",
+        "use": "watch_all_stream"
+      }
+    ],
+    "purpose": "CRUD for breakdancing moves with video attachment",
+    "reads": [
+      "moves_table",
+      "fsrs_cards_table",
+      "combos_table"
+    ],
+    "readsFrom": [
+      "moves_table",
+      "fsrs_cards_table",
+      "combos_table"
+    ],
+    "rendersWith": [
+      "move_list_screen",
+      "move_detail_screen",
+      "video_player_widget"
+    ],
+    "routes": [
+      "/moves",
+      "/moves/move/:id"
+    ],
+    "safeChangeNotes": [
+      "UI layout changes in move_list_screen are isolated — no other screen imports it"
+    ],
+    "semantics": "The atomic unit of the app. A move is one breakdancing technique with a name, category, optional video, and a learning state tracked by FSRS. Everything else — combos, reviews, flow graph — depends on moves existing first.",
+    "sourceLocation": {
+      "file": "lib/breakdex/architecture.rb",
+      "lineStart": 41
+    },
+    "states": {
+      "archived": {
+        "afterGrace": "hard_delete",
+        "gracePeriod": "30 days",
+        "hiddenFrom": [
+          "move_list",
+          "review_queue",
+          "flow_graph"
+        ],
+        "visibleIn": [
+          "recently_deleted_screen"
+        ]
+      },
+      "error": {
+        "renders": "error_text",
+        "shows": "sliver_fill_remaining"
+      },
+      "loading": {
+        "renders": "circular_progress_indicator",
+        "shows": "sliver_fill_remaining"
+      },
+      "noMoves": {
+        "allows": [
+          "add_move_flow",
+          "import_from_photos"
+        ],
+        "message": "Tap + to add your first move",
+        "shows": "empty_illustration"
+      },
+      "noVideo": {
+        "allows": [
+          "name",
+          "category",
+          "review",
+          "combo_membership"
+        ],
+        "blocks": [
+          "video_playback",
+          "video_export",
+          "move_analysis"
+        ],
+        "fallsBackTo": "category_color_card",
+        "shows": "placeholder_thumbnail"
+      },
+      "searchNoResults": {
+        "message": "No moves match your search",
+        "shows": "empty_state_variant"
+      }
+    },
+    "validatedBy": [
+      "moves_dao_test",
+      "maestro_navigation_flow"
+    ],
+    "writes": [
+      "moves_table"
+    ],
+    "writesTo": [
+      "moves_table"
+    ]
+  },
+  {
+    "breaksIf": [
+      "drift_migration_fails",
+      "provider_graph_cycle",
+      "fsrs_algorithm_changes"
+    ],
+    "cluster": null,
+    "configuredBy": [
+      "settings_screen",
+      "theme_providers",
+      "shared_preferences",
+      "sync_providers_config",
+      "network_policy"
+    ],
+    "controlledBy": [
+      "settings_screen",
+      "theme_providers",
+      "shared_preferences",
+      "sync_providers_config",
+      "network_policy"
+    ],
+    "dependsOn": [
+      "flutter",
+      "dart",
+      "drift_sqlite",
+      "riverpod",
+      "go_router",
+      "fsrs_algorithm",
+      "avfoundation",
+      "photos_ui",
+      "icloud_drive",
+      "vision_framework",
+      "scenekit"
+    ],
+    "failureModes": [],
+    "kind": "system",
+    "name": "Breakdex::BreakdexApp",
+    "owns": [],
+    "purpose": "Video-first spaced-repetition practice engine for breakdancers",
+    "reads": [],
+    "safeChangeNotes": [],
+    "sourceLocation": {
+      "file": "lib/breakdex/architecture.rb",
+      "lineStart": 22
+    },
+    "status": [
+      "production"
+    ],
+    "validatedBy": [
+      "flutter_test",
+      "maestro_e2e",
+      "rspec_architecture"
+    ],
+    "writes": []
+  },
+  {
+    "cluster": null,
+    "configuredBy": [
+      "info_plist"
+    ],
+    "controlledBy": [
+      "info_plist"
+    ],
+    "dependsOn": [
+      "swiftui",
+      "core_data"
+    ],
+    "failureModes": [
+      "N/A — not deployed"
+    ],
+    "kind": "system",
+    "name": "Breakdex::BreakdexSwift",
+    "owns": [],
+    "purpose": "Original native iOS prototype — architectural ancestor, superseded by Flutter rewrite",
+    "reads": [],
+    "safeChangeNotes": [
+      "Read-only historical reference — no active development"
+    ],
+    "sourceLocation": {
+      "file": "lib/breakdex/architecture.rb",
+      "lineStart": 498
+    },
+    "status": [
+      "stage_1_complete",
+      "superseded_by_flutter"
+    ],
+    "writes": []
+  },
+  {
+    "answers": {
+      "How many moves have reached mastered tier?": "SELECT COUNT(DISTINCT move_id) FROM achievements WHERE tier = 'mastered'",
+      "What achievements has the breakdancer unlocked?": "SELECT a.*, m.name FROM achievements a JOIN moves m ON a.move_id = m.id ORDER BY a.unlocked_at DESC",
+      "What tier has a specific move reached?": "SELECT tier FROM achievements WHERE move_id = ? ORDER BY unlocked_at DESC LIMIT 1"
+    },
+    "breaksIf": [
+      "tier_enum_changes",
+      "move_deleted_without_cascade"
+    ],
+    "cluster": "DataStores",
+    "columns": [
+      {
+        "name": "id",
+        "notNull": true,
+        "type": "text"
+      },
+      {
+        "name": "move_id",
+        "notNull": true,
+        "type": "text"
+      },
+      {
+        "enum": [
+          "seed",
+          "sprouting",
+          "growing",
+          "mastered"
+        ],
+        "minLength": 1,
+        "name": "tier",
+        "notNull": true,
+        "type": "text"
+      },
+      {
+        "name": "unlocked_at",
+        "notNull": true,
+        "type": "datetime"
+      },
+      {
+        "default": "now",
+        "name": "created_at",
+        "notNull": true,
+        "type": "datetime"
+      }
+    ],
+    "controlledBy": [],
+    "dependsOn": [
+      "achievements_dao"
+    ],
+    "failureModes": [],
+    "foreignKeys": [
+      {
+        "column": "move_id",
+        "references": "moves"
+      }
+    ],
+    "kind": "table",
+    "name": "Breakdex::DataStores::AchievementsTable",
+    "owns": [],
+    "primaryKey": [
+      "id"
+    ],
+    "purpose": "Gamification badges earned per move through progressive mastery tiers",
+    "reads": [
+      "moves_table",
+      "fsrs_cards_table",
+      "reviews_table"
+    ],
+    "readsFrom": [
+      "moves_table",
+      "fsrs_cards_table",
+      "reviews_table"
+    ],
+    "safeChangeNotes": [],
+    "semantics": "Achievements track the breakdancer's progression through four tiers per move: seed (first review), sprouting (consistent recall), growing (deep retention), mastered (fully internalized). They provide visible progress markers that motivate continued practice.",
+    "sourceLocation": {
+      "file": "lib/breakdex/data_stores.rb",
+      "lineStart": 499
+    },
+    "writes": []
+  },
+  {
+    "answers": {
+      "How many copies are currently uploading?": "SELECT COUNT(*) FROM asset_copies WHERE status = 'uploading'",
+      "What copies have failed and why?": "SELECT * FROM asset_copies WHERE status = 'failed' ORDER BY updated_at DESC",
+      "Where are copies of a specific asset stored?": "SELECT provider, status, remote_path FROM asset_copies WHERE content_hash = ?"
+    },
+    "breaksIf": [
+      "provider_enum_changes",
+      "status_enum_changes",
+      "content_hash_fk_integrity"
+    ],
+    "cluster": "DataStores",
+    "columns": [
+      {
+        "name": "id",
+        "notNull": true,
+        "type": "text"
+      },
+      {
+        "name": "content_hash",
+        "notNull": true,
+        "type": "text"
+      },
+      {
+        "enum": [
+          "local",
+          "icloud",
+          "gdrive",
+          "s3"
+        ],
+        "name": "provider",
+        "notNull": true,
+        "type": "text"
+      },
+      {
+        "name": "remote_path",
+        "nullable": true,
+        "type": "text"
+      },
+      {
+        "name": "remote_etag",
+        "nullable": true,
+        "type": "text"
+      },
+      {
+        "name": "verified_at",
+        "nullable": true,
+        "type": "datetime"
+      },
+      {
+        "default": "pending",
+        "enum": [
+          "pending",
+          "uploading",
+          "verified",
+          "failed",
+          "deleted"
+        ],
+        "name": "status",
+        "notNull": true,
+        "type": "text"
+      },
+      {
+        "name": "upload_progress",
+        "nullable": true,
+        "type": "real"
+      },
+      {
+        "name": "error_message",
+        "nullable": true,
+        "type": "text"
+      },
+      {
+        "default": "now",
+        "name": "created_at",
+        "notNull": true,
+        "type": "datetime"
+      },
+      {
+        "default": "now",
+        "name": "updated_at",
+        "notNull": true,
+        "type": "datetime"
+      }
+    ],
+    "controlledBy": [],
+    "dependsOn": [
+      "asset_copies_dao"
+    ],
+    "failureModes": [],
+    "foreignKeys": [
+      {
+        "column": "content_hash",
+        "references": "asset_manifest"
+      }
+    ],
+    "indexes": [
+      {
+        "columns": [
+          "content_hash"
+        ],
+        "name": "idx_asset_copies_hash"
+      }
+    ],
+    "kind": "table",
+    "name": "Breakdex::DataStores::AssetCopiesTable",
+    "owns": [],
+    "primaryKey": [
+      "id"
+    ],
+    "purpose": "Tracks every copy of a video asset across cloud providers with sync status",
+    "reads": [
+      "asset_manifest_table",
+      "sync_providers_table"
+    ],
+    "readsFrom": [
+      "asset_manifest_table",
+      "sync_providers_table"
+    ],
+    "safeChangeNotes": [],
+    "semantics": "Each row is one copy of a content-addressed asset on a specific provider. A single asset may have copies on local, iCloud, Google Drive, and S3 simultaneously. The status field tracks the upload lifecycle from pending through verified or failed.",
+    "sourceLocation": {
+      "file": "lib/breakdex/data_stores.rb",
+      "lineStart": 746
+    },
+    "states": {
+      "failed": {
+        "message": "Upload failed — error_message contains the reason, eligible for retry",
+        "shows": "error_indicator_with_message"
+      },
+      "noRemotePath": {
+        "message": "Copy is pending or uploading — remote_path assigned after successful upload",
+        "shows": "upload_not_started"
+      },
+      "verified": {
+        "message": "Copy verified on provider — remote_etag confirms integrity",
+        "shows": "cloud_checkmark"
+      }
+    },
+    "writes": []
+  },
+  {
+    "answers": {
+      "How much storage do video assets consume?": "SELECT SUM(file_size_bytes) FROM asset_manifest WHERE deleted_at IS NULL",
+      "Is a specific video asset available locally?": "SELECT local_path, local_verified_at FROM asset_manifest WHERE content_hash = ? AND local_path IS NOT NULL",
+      "What assets have been tombstoned and why?": "SELECT content_hash, tombstone_reason, deleted_at FROM asset_manifest WHERE deleted_at IS NOT NULL"
+    },
+    "breaksIf": [
+      "content_hash_algorithm_changes",
+      "manifest_corruption",
+      "local_path_resolver_breaks"
+    ],
+    "cluster": "DataStores",
+    "columns": [
+      {
+        "name": "content_hash",
+        "notNull": true,
+        "semantics": "SHA-256 hex digest of the video binary — immutable identity",
+        "type": "text"
+      },
+      {
+        "name": "file_size_bytes",
+        "notNull": true,
+        "type": "int"
+      },
+      {
+        "default": "video/mp4",
+        "name": "mime_type",
+        "notNull": true,
+        "type": "text"
+      },
+      {
+        "name": "duration_ms",
+        "nullable": true,
+        "type": "int"
+      },
+      {
+        "name": "width",
+        "nullable": true,
+        "type": "int"
+      },
+      {
+        "name": "height",
+        "nullable": true,
+        "type": "int"
+      },
+      {
+        "name": "local_path",
+        "nullable": true,
+        "type": "text"
+      },
+      {
+        "name": "local_verified_at",
+        "nullable": true,
+        "type": "datetime"
+      },
+      {
+        "enum": [
+          "camera",
+          "photos",
+          "files",
+          "cloud_download",
+          "legacy_migration"
+        ],
+        "name": "source_type",
+        "notNull": true,
+        "type": "text"
+      },
+      {
+        "name": "source_name",
+        "nullable": true,
+        "type": "text"
+      },
+      {
+        "name": "imported_at",
+        "notNull": true,
+        "type": "datetime"
+      },
+      {
+        "name": "deleted_at",
+        "nullable": true,
+        "type": "datetime"
+      },
+      {
+        "enum": [
+          "user",
+          "replaced",
+          "corrupted"
+        ],
+        "name": "tombstone_reason",
+        "nullable": true,
+        "type": "text"
+      },
+      {
+        "default": 1,
+        "name": "copy_count",
+        "notNull": true,
+        "type": "int"
+      },
+      {
+        "name": "last_sync_at",
+        "nullable": true,
+        "type": "datetime"
+      }
+    ],
+    "concerns": [
+      "ContentAddressed"
+    ],
+    "controlledBy": [],
+    "dependsOn": [
+      "asset_manifest_dao",
+      "asset_hash_service"
+    ],
+    "failureModes": [],
+    "indexes": [
+      {
+        "columns": [
+          "local_path"
+        ],
+        "name": "idx_asset_manifest_local_path"
+      }
+    ],
+    "kind": "table",
+    "name": "Breakdex::DataStores::AssetManifestTable",
+    "owns": [
+      "asset_copies_table"
+    ],
+    "primaryKey": [
+      "content_hash"
+    ],
+    "purpose": "Content-addressed registry of every video asset — the single source of truth for binary files",
+    "reads": [
+      "moves_table",
+      "combos_table"
+    ],
+    "readsFrom": [
+      "moves_table",
+      "combos_table"
+    ],
+    "safeChangeNotes": [],
+    "semantics": "Each row is a unique video asset identified by its SHA-256 content hash. The manifest tracks physical location, dimensions, provenance, and tombstone state. Multiple moves can reference the same asset via content_hash. This is the foundation of deduplication and multi-provider cloud sync.",
+    "sourceLocation": {
+      "file": "lib/breakdex/data_stores.rb",
+      "lineStart": 684
+    },
+    "states": {
+      "noDimensions": {
+        "message": "Width/height NULL — video metadata extraction failed or was skipped",
+        "shows": "unknown_aspect_ratio"
+      },
+      "noLocalPath": {
+        "message": "Asset exists in manifest but not on device — must download from cloud provider",
+        "shows": "cloud_only_indicator"
+      },
+      "tombstoned": {
+        "message": "Asset soft-deleted with reason — retained for sync reconciliation, not served to UI",
+        "shows": "deleted_asset_marker"
+      }
+    },
+    "writes": [
+      "asset_copies_table"
+    ],
+    "writesTo": [
+      "asset_copies_table"
+    ]
+  },
+  {
+    "answers": {
+      "How many natural vs stretch transitions exist?": "SELECT affinity, COUNT(*) FROM aura_links GROUP BY affinity",
+      "What transitions are available from a given move?": "SELECT * FROM aura_links WHERE from_move_id = ? ORDER BY affinity",
+      "Which moves have no outgoing transitions?": "SELECT m.* FROM moves m LEFT JOIN aura_links a ON m.id = a.from_move_id WHERE a.from_move_id IS NULL"
+    },
+    "breaksIf": [
+      "move_id_format_changes",
+      "cascade_delete_creates_dangling_edges"
+    ],
+    "cluster": "DataStores",
+    "columns": [
+      {
+        "name": "from_move_id",
+        "notNull": true,
+        "type": "text"
+      },
+      {
+        "name": "to_move_id",
+        "notNull": true,
+        "type": "text"
+      },
+      {
+        "enum": [
+          "natural",
+          "possible",
+          "stretch"
+        ],
+        "name": "affinity",
+        "notNull": true,
+        "type": "text"
+      },
+      {
+        "name": "notes",
+        "nullable": true,
+        "type": "text"
+      },
+      {
+        "default": "now",
+        "name": "created_at",
+        "notNull": true,
+        "type": "datetime"
+      }
+    ],
+    "controlledBy": [],
+    "dependsOn": [
+      "aura_dao"
+    ],
+    "failureModes": [],
+    "foreignKeys": [
+      {
+        "column": "from_move_id",
+        "references": "moves"
+      },
+      {
+        "column": "to_move_id",
+        "references": "moves"
+      }
+    ],
+    "kind": "table",
+    "name": "Breakdex::DataStores::AuraLinksTable",
+    "owns": [],
+    "primaryKey": [
+      "from_move_id",
+      "to_move_id"
+    ],
+    "purpose": "Directed edges in the move transition graph with affinity weights",
+    "reads": [
+      "moves_table"
+    ],
+    "readsFrom": [
+      "moves_table"
+    ],
+    "safeChangeNotes": [],
+    "semantics": "An aura link is a transition from one move to another with an affinity rating. Natural transitions flow easily, possible transitions require effort, stretch transitions are aspirational. Together they form the breakdancer's personal flow graph.",
+    "sourceLocation": {
+      "file": "lib/breakdex/data_stores.rb",
+      "lineStart": 282
+    },
+    "writes": []
+  },
+  {
+    "answers": {
+      "How many flow presets exist?": "SELECT COUNT(*) FROM aura_presets",
+      "What is the default aura preset?": "SELECT * FROM aura_presets WHERE is_default = 1 LIMIT 1"
+    },
+    "breaksIf": [
+      "multiple_defaults_allowed"
+    ],
+    "cluster": "DataStores",
+    "columns": [
+      {
+        "name": "id",
+        "notNull": true,
+        "type": "text"
+      },
+      {
+        "minLength": 1,
+        "name": "name",
+        "notNull": true,
+        "type": "text"
+      },
+      {
+        "default": 0,
+        "name": "is_default",
+        "notNull": true,
+        "type": "int"
+      },
+      {
+        "default": "now",
+        "name": "created_at",
+        "notNull": true,
+        "type": "datetime"
+      }
+    ],
+    "controlledBy": [],
+    "dependsOn": [
+      "aura_dao"
+    ],
+    "failureModes": [],
+    "kind": "table",
+    "name": "Breakdex::DataStores::AuraPresetsTable",
+    "owns": [],
+    "primaryKey": [
+      "id"
+    ],
+    "purpose": "Named presets for aura link graph configurations",
+    "reads": [
+      "aura_links_table"
+    ],
+    "readsFrom": [
+      "aura_links_table"
+    ],
+    "safeChangeNotes": [],
+    "semantics": "Presets save a named snapshot of graph visualization settings. The default preset loads automatically. Breakdancers can create multiple presets to explore different flow perspectives.",
+    "sourceLocation": {
+      "file": "lib/breakdex/data_stores.rb",
+      "lineStart": 318
+    },
+    "writes": []
+  },
+  {
+    "answers": {
+      "How has battle performance trended over time?": "SELECT played_at, score, difficulty FROM battle_results ORDER BY played_at",
+      "What is the average accuracy across battles?": "SELECT AVG(CAST(good_count AS REAL) / moves_reviewed) FROM battle_results WHERE moves_reviewed > 0",
+      "What is the breakdancer's highest battle score?": "SELECT MAX(score) FROM battle_results"
+    },
+    "breaksIf": [
+      "difficulty_enum_changes"
+    ],
+    "cluster": "DataStores",
+    "columns": [
+      {
+        "name": "id",
+        "notNull": true,
+        "type": "text"
+      },
+      {
+        "name": "score",
+        "notNull": true,
+        "type": "int"
+      },
+      {
+        "name": "moves_reviewed",
+        "notNull": true,
+        "type": "int"
+      },
+      {
+        "name": "good_count",
+        "notNull": true,
+        "type": "int"
+      },
+      {
+        "name": "hard_count",
+        "notNull": true,
+        "type": "int"
+      },
+      {
+        "name": "again_count",
+        "notNull": true,
+        "type": "int"
+      },
+      {
+        "name": "longest_streak",
+        "notNull": true,
+        "type": "int"
+      },
+      {
+        "enum": [
+          "EASY",
+          "MEDIUM",
+          "HARD"
+        ],
+        "name": "difficulty",
+        "notNull": true,
+        "type": "text"
+      },
+      {
+        "default": "now",
+        "name": "played_at",
+        "notNull": true,
+        "type": "datetime"
+      }
+    ],
+    "controlledBy": [],
+    "dependsOn": [
+      "battle_dao"
+    ],
+    "failureModes": [],
+    "kind": "table",
+    "name": "Breakdex::DataStores::BattleResultsTable",
+    "owns": [],
+    "primaryKey": [
+      "id"
+    ],
+    "purpose": "Scored results from competitive practice battle sessions",
+    "reads": [
+      "moves_table"
+    ],
+    "readsFrom": [
+      "moves_table"
+    ],
+    "safeChangeNotes": [],
+    "semantics": "Each row is the outcome of one battle session — a timed, gamified review round where the breakdancer earns points for correct recalls. Battles add competitive pressure to practice and track performance over time. Difficulty affects scoring multipliers.",
+    "sourceLocation": {
+      "file": "lib/breakdex/data_stores.rb",
+      "lineStart": 534
+    },
+    "status": [
+      "wip"
+    ],
+    "writes": []
+  },
+  {
+    "answers": {
+      "How many combos reference a given move?": "SELECT COUNT(DISTINCT combo_id) FROM combo_moves WHERE move_id = ?",
+      "What moves are in this combo, in order?": "SELECT m.* FROM combo_moves cm JOIN moves m ON cm.move_id = m.id WHERE cm.combo_id = ? ORDER BY cm.sequence_index"
+    },
+    "breaksIf": [
+      "cascade_delete_disabled",
+      "sequence_index_gaps"
+    ],
+    "cluster": "DataStores",
+    "columns": [
+      {
+        "name": "id",
+        "notNull": true,
+        "type": "text"
+      },
+      {
+        "name": "sequence_index",
+        "notNull": true,
+        "type": "int"
+      },
+      {
+        "name": "combo_id",
+        "notNull": true,
+        "type": "text"
+      },
+      {
+        "name": "move_id",
+        "notNull": true,
+        "type": "text"
+      }
+    ],
+    "controlledBy": [],
+    "dependsOn": [
+      "combo_moves_dao"
+    ],
+    "failureModes": [],
+    "foreignKeys": [
+      {
+        "column": "combo_id",
+        "references": "combos"
+      },
+      {
+        "column": "move_id",
+        "references": "moves"
+      }
+    ],
+    "kind": "table",
+    "name": "Breakdex::DataStores::ComboMovesTable",
+    "owns": [],
+    "primaryKey": [
+      "id"
+    ],
+    "purpose": "Join table linking combos to their ordered move sequences",
+    "reads": [
+      "moves_table",
+      "combos_table"
+    ],
+    "readsFrom": [
+      "moves_table",
+      "combos_table"
+    ],
+    "safeChangeNotes": [],
+    "semantics": "Each row is one step in a combo's sequence. The sequence_index determines playback order. This is the bridge between the combo entity and individual moves — delete a move and the cascade removes it from all combos.",
+    "sourceLocation": {
+      "file": "lib/breakdex/data_stores.rb",
+      "lineStart": 141
+    },
+    "triggers": [
+      {
+        "description": "Prevents duplicate (combo_id, move_id, sequence_index) tuples",
+        "name": "combo_moves_unique"
+      }
+    ],
+    "writes": []
+  },
+  {
+    "answers": {
+      "What combos has the breakdancer built?": "SELECT * FROM combos",
+      "Which combos include a specific move?": "SELECT c.* FROM combos c JOIN combo_moves cm ON c.id = cm.combo_id WHERE cm.move_id = ?"
+    },
+    "breaksIf": [
+      "combo_moves_join_integrity",
+      "name_uniqueness_trigger_dropped"
+    ],
+    "cluster": "DataStores",
+    "columns": [
+      {
+        "name": "id",
+        "notNull": true,
+        "type": "text"
+      },
+      {
+        "minLength": 1,
+        "name": "name",
+        "notNull": true,
+        "type": "text"
+      },
+      {
+        "name": "notes",
+        "nullable": true,
+        "since": "v11",
+        "type": "text"
+      },
+      {
+        "name": "active_video_path",
+        "nullable": true,
+        "type": "text"
+      },
+      {
+        "name": "content_hash",
+        "nullable": true,
+        "since": "v10",
+        "type": "text"
+      }
+    ],
+    "concerns": [
+      "SyncAware",
+      "ContentAddressed"
+    ],
+    "controlledBy": [],
+    "dependsOn": [
+      "combos_dao"
+    ],
+    "failureModes": [],
+    "kind": "table",
+    "name": "Breakdex::DataStores::CombosTable",
+    "owns": [
+      "sync_log_table"
+    ],
+    "primaryKey": [
+      "id"
+    ],
+    "purpose": "Named sequences of moves representing practiced combinations",
+    "reads": [
+      "combo_moves_table",
+      "moves_table"
+    ],
+    "readsFrom": [
+      "combo_moves_table",
+      "moves_table"
+    ],
+    "safeChangeNotes": [],
+    "semantics": "A combo is an ordered chain of moves the breakdancer performs together. Combos are reviewable entities — they get their own FSRS cards and appear in flashcard sessions alongside individual moves.",
+    "sourceLocation": {
+      "file": "lib/breakdex/data_stores.rb",
+      "lineStart": 100
+    },
+    "states": {
+      "noVideo": {
+        "message": "Combo has no dedicated video — thumbnail derived from first move in sequence",
+        "shows": "generated_thumbnail_from_first_move"
+      }
+    },
+    "triggers": [
+      {
+        "description": "Enforces case-insensitive name uniqueness on INSERT",
+        "name": "combos_name_unique_insert"
+      },
+      {
+        "description": "Enforces case-insensitive name uniqueness on UPDATE",
+        "name": "combos_name_unique_update"
+      }
+    ],
+    "writes": [
+      "sync_log_table"
+    ],
+    "writesTo": [
+      "sync_log_table"
+    ]
+  },
+  {
+    "answers": {
+      "What moves are in this manual deck?": "SELECT m.* FROM deck_moves dm JOIN moves m ON dm.move_id = m.id WHERE dm.deck_id = ?",
+      "Which decks include a specific move?": "SELECT d.* FROM deck_moves dm JOIN decks d ON dm.deck_id = d.id WHERE dm.move_id = ?"
+    },
+    "breaksIf": [
+      "cascade_delete_disabled"
+    ],
+    "cluster": "DataStores",
+    "columns": [
+      {
+        "name": "deck_id",
+        "notNull": true,
+        "type": "text"
+      },
+      {
+        "name": "move_id",
+        "notNull": true,
+        "type": "text"
+      }
+    ],
+    "controlledBy": [],
+    "dependsOn": [
+      "decks_dao"
+    ],
+    "failureModes": [],
+    "foreignKeys": [
+      {
+        "column": "deck_id",
+        "references": "decks"
+      },
+      {
+        "column": "move_id",
+        "references": "moves"
+      }
+    ],
+    "kind": "table",
+    "name": "Breakdex::DataStores::DeckMovesTable",
+    "owns": [],
+    "primaryKey": [
+      "deck_id",
+      "move_id"
+    ],
+    "purpose": "Join table linking manual decks to their hand-picked moves",
+    "reads": [
+      "decks_table",
+      "moves_table"
+    ],
+    "readsFrom": [
+      "decks_table",
+      "moves_table"
+    ],
+    "safeChangeNotes": [],
+    "semantics": "Only used by manual deck_type decks. Each row assigns a move to a deck. Smart decks ignore this table entirely — they compute membership via filter_criteria at query time.",
+    "sourceLocation": {
+      "file": "lib/breakdex/data_stores.rb",
+      "lineStart": 614
+    },
+    "writes": []
+  },
+  {
+    "answers": {
+      "How many smart vs manual decks exist?": "SELECT deck_type, COUNT(*) FROM decks GROUP BY deck_type",
+      "What custom decks has the breakdancer created?": "SELECT * FROM decks ORDER BY updated_at DESC"
+    },
+    "breaksIf": [
+      "filter_criteria_schema_changes",
+      "deck_type_enum_changes"
+    ],
+    "cluster": "DataStores",
+    "columns": [
+      {
+        "name": "id",
+        "notNull": true,
+        "type": "text"
+      },
+      {
+        "name": "name",
+        "notNull": true,
+        "type": "text"
+      },
+      {
+        "default": "smart",
+        "enum": [
+          "smart",
+          "manual"
+        ],
+        "name": "deck_type",
+        "notNull": true,
+        "type": "text"
+      },
+      {
+        "name": "filter_criteria",
+        "nullable": true,
+        "semantics": "JSON filter object — parsed at query time to build WHERE clauses",
+        "type": "text"
+      },
+      {
+        "name": "session_size",
+        "nullable": true,
+        "type": "int"
+      },
+      {
+        "default": "now",
+        "name": "created_at",
+        "notNull": true,
+        "type": "datetime"
+      },
+      {
+        "default": "now",
+        "name": "updated_at",
+        "notNull": true,
+        "type": "datetime"
+      }
+    ],
+    "controlledBy": [],
+    "dependsOn": [
+      "decks_dao"
+    ],
+    "failureModes": [],
+    "kind": "table",
+    "name": "Breakdex::DataStores::DecksTable",
+    "owns": [],
+    "primaryKey": [
+      "id"
+    ],
+    "purpose": "Custom review decks — smart (filter-based) or manual (hand-picked moves)",
+    "reads": [
+      "moves_table",
+      "fsrs_cards_table",
+      "deck_moves_table"
+    ],
+    "readsFrom": [
+      "moves_table",
+      "fsrs_cards_table",
+      "deck_moves_table"
+    ],
+    "safeChangeNotes": [],
+    "semantics": "Decks let the breakdancer customize what gets reviewed. Smart decks use JSON filter criteria (category, state, etc.) to dynamically select moves. Manual decks use the deck_moves join table. session_size caps how many cards appear per review session.",
+    "sourceLocation": {
+      "file": "lib/breakdex/data_stores.rb",
+      "lineStart": 573
+    },
+    "states": {
+      "noFilterCriteria": {
+        "message": "Smart deck with NULL filter_criteria includes all eligible moves",
+        "shows": "all_moves_included"
+      },
+      "noSessionSize": {
+        "message": "No cap on cards per session — all matching moves appear in review",
+        "shows": "unlimited_session"
+      }
+    },
+    "writes": []
+  },
+  {
+    "answers": {
+      "How are cards distributed across FSRS states?": "SELECT fsrs_state, COUNT(*) FROM fsrs_cards GROUP BY fsrs_state",
+      "What is due for review right now?": "SELECT * FROM fsrs_cards WHERE due <= datetime('now') ORDER BY due ASC",
+      "What is the average stability across the arsenal?": "SELECT AVG(stability) FROM fsrs_cards WHERE entity_type = 'move'"
+    },
+    "breaksIf": [
+      "entity_type_enum_changes",
+      "fsrs_algorithm_version_mismatch",
+      "orphaned_entity_id"
+    ],
+    "cluster": "DataStores",
+    "columns": [
+      {
+        "name": "entity_id",
+        "notNull": true,
+        "type": "text"
+      },
+      {
+        "default": "move",
+        "enum": [
+          "move",
+          "combo"
+        ],
+        "name": "entity_type",
+        "notNull": true,
+        "type": "text"
+      },
+      {
+        "default": 0,
+        "name": "stability",
+        "notNull": true,
+        "semantics": "Days until 85% retention probability",
+        "type": "real"
+      },
+      {
+        "default": 0,
+        "name": "difficulty",
+        "notNull": true,
+        "semantics": "0-10 scale, higher = harder to recall",
+        "type": "real"
+      },
+      {
+        "default": "now",
+        "name": "due",
+        "notNull": true,
+        "type": "datetime"
+      },
+      {
+        "name": "last_review",
+        "nullable": true,
+        "type": "datetime"
+      },
+      {
+        "default": 0,
+        "name": "reps",
+        "notNull": true,
+        "type": "int"
+      },
+      {
+        "default": 0,
+        "name": "lapses",
+        "notNull": true,
+        "type": "int"
+      },
+      {
+        "default": 0,
+        "enum": {
+          "0": "new",
+          "1": "learning",
+          "2": "review",
+          "3": "relearning"
+        },
+        "name": "fsrs_state",
+        "notNull": true,
+        "type": "int"
+      }
+    ],
+    "concerns": [
+      "Polymorphic"
+    ],
+    "controlledBy": [],
+    "dependsOn": [
+      "fsrs_cards_dao",
+      "fsrs_service"
+    ],
+    "failureModes": [],
+    "indexes": [
+      {
+        "columns": [
+          "due"
+        ],
+        "name": "idx_fsrs_cards_due"
+      },
+      {
+        "columns": [
+          "entity_type",
+          "due"
+        ],
+        "name": "idx_fsrs_cards_type_due"
+      }
+    ],
+    "kind": "table",
+    "name": "Breakdex::DataStores::FsrsCardsTable",
+    "owns": [],
+    "primaryKey": [
+      "entity_id",
+      "entity_type"
+    ],
+    "purpose": "FSRS 2.0 spaced-repetition card state for every reviewable entity",
+    "reads": [
+      "moves_table",
+      "combos_table"
+    ],
+    "readsFrom": [
+      "moves_table",
+      "combos_table"
+    ],
+    "safeChangeNotes": [],
+    "semantics": "One card per reviewable entity (move or combo). The FSRS algorithm reads stability, difficulty, and due date to schedule the next review. This is the beating heart of the learning system — corrupted cards mean wrong scheduling for the entire practice.",
+    "sourceLocation": {
+      "file": "lib/breakdex/data_stores.rb",
+      "lineStart": 175
+    },
+    "states": {
+      "lapsed": {
+        "message": "Card in relearning state (fsrs_state=3) — breakdancer forgot this move",
+        "shows": "relearning_indicator"
+      },
+      "neverReviewed": {
+        "message": "Card has reps=0 and last_review IS NULL — never been through a session",
+        "shows": "new_card_indicator"
+      }
+    },
+    "writes": []
+  },
+  {
+    "answers": {
+      "How many lab entries have video recordings?": "SELECT COUNT(*) FROM lab_entries WHERE video_path IS NOT NULL",
+      "What entries exist for this lab?": "SELECT * FROM lab_entries WHERE lab_id = ? ORDER BY created_at DESC"
+    },
+    "breaksIf": [
+      "lab_deleted_without_cascade"
+    ],
+    "cluster": "DataStores",
+    "columns": [
+      {
+        "name": "id",
+        "notNull": true,
+        "type": "text"
+      },
+      {
+        "name": "lab_id",
+        "nullable": true,
+        "type": "text"
+      },
+      {
+        "minLength": 1,
+        "name": "content",
+        "notNull": true,
+        "type": "text"
+      },
+      {
+        "name": "video_path",
+        "nullable": true,
+        "type": "text"
+      },
+      {
+        "default": "now",
+        "name": "created_at",
+        "notNull": true,
+        "type": "datetime"
+      }
+    ],
+    "controlledBy": [],
+    "dependsOn": [
+      "labs_dao"
+    ],
+    "failureModes": [],
+    "foreignKeys": [
+      {
+        "column": "lab_id",
+        "references": "labs"
+      }
+    ],
+    "kind": "table",
+    "name": "Breakdex::DataStores::LabEntriesTable",
+    "owns": [],
+    "primaryKey": [
+      "id"
+    ],
+    "purpose": "Session log entries within a lab — text notes and video clips",
+    "reads": [
+      "labs_table"
+    ],
+    "readsFrom": [
+      "labs_table"
+    ],
+    "safeChangeNotes": [],
+    "semantics": "Each entry is a practice observation or recording within a lab. Entries form a chronological journal of the breakdancer's progress on a lab project. A lab with no entries is just a plan; entries turn it into practice.",
+    "sourceLocation": {
+      "file": "lib/breakdex/data_stores.rb",
+      "lineStart": 421
+    },
+    "states": {
+      "noLab": {
+        "message": "lab_id is NULL — entry exists independently after lab deletion (on_delete:cascade should prevent this)",
+        "shows": "orphaned_entry"
+      },
+      "noVideo": {
+        "message": "Entry is text-only — no video clip attached to this observation",
+        "shows": "text_only_entry"
+      }
+    },
+    "writes": []
+  },
+  {
+    "answers": {
+      "What moves are in this lab?": "SELECT m.* FROM lab_moves lm JOIN moves m ON lm.move_id = m.id WHERE lm.lab_id = ? ORDER BY lm.sequence_index",
+      "Which labs contain a given move?": "SELECT l.* FROM lab_moves lm JOIN labs l ON lm.lab_id = l.id WHERE lm.move_id = ?"
+    },
+    "breaksIf": [
+      "cascade_delete_disabled"
+    ],
+    "cluster": "DataStores",
+    "columns": [
+      {
+        "name": "lab_id",
+        "notNull": true,
+        "type": "text"
+      },
+      {
+        "name": "move_id",
+        "notNull": true,
+        "type": "text"
+      },
+      {
+        "name": "sequence_index",
+        "notNull": true,
+        "type": "int"
+      },
+      {
+        "default": "now",
+        "name": "added_at",
+        "notNull": true,
+        "type": "datetime"
+      }
+    ],
+    "controlledBy": [],
+    "dependsOn": [
+      "labs_dao"
+    ],
+    "failureModes": [],
+    "foreignKeys": [
+      {
+        "column": "lab_id",
+        "references": "labs"
+      },
+      {
+        "column": "move_id",
+        "references": "moves"
+      }
+    ],
+    "kind": "table",
+    "name": "Breakdex::DataStores::LabMovesTable",
+    "owns": [],
+    "primaryKey": [
+      "lab_id",
+      "move_id"
+    ],
+    "purpose": "Join table linking labs to their curated move selections with ordering",
+    "reads": [
+      "labs_table",
+      "moves_table"
+    ],
+    "readsFrom": [
+      "labs_table",
+      "moves_table"
+    ],
+    "safeChangeNotes": [],
+    "semantics": "Each row assigns a move to a lab with a sequence index. The ordering determines practice priority within the lab. Deleting a move cascades removal from all labs.",
+    "sourceLocation": {
+      "file": "lib/breakdex/data_stores.rb",
+      "lineStart": 390
+    },
+    "writes": []
+  },
+  {
+    "answers": {
+      "How many labs has the breakdancer completed?": "SELECT COUNT(*) FROM labs WHERE status = 'clean'",
+      "What labs are currently active?": "SELECT * FROM labs WHERE status IN ('idea', 'attempting') ORDER BY updated_at DESC",
+      "What projects vs sets exist?": "SELECT lab_type, COUNT(*) FROM labs GROUP BY lab_type"
+    },
+    "breaksIf": [
+      "lab_type_enum_changes",
+      "status_enum_changes"
+    ],
+    "cluster": "DataStores",
+    "columns": [
+      {
+        "name": "id",
+        "notNull": true,
+        "type": "text"
+      },
+      {
+        "minLength": 1,
+        "name": "name",
+        "notNull": true,
+        "type": "text"
+      },
+      {
+        "default": "project",
+        "enum": [
+          "project",
+          "set"
+        ],
+        "name": "lab_type",
+        "notNull": true,
+        "type": "text"
+      },
+      {
+        "default": "idea",
+        "enum": [
+          "idea",
+          "attempting",
+          "landed",
+          "clean"
+        ],
+        "name": "status",
+        "notNull": true,
+        "type": "text"
+      },
+      {
+        "name": "notes",
+        "nullable": true,
+        "type": "text"
+      },
+      {
+        "default": "now",
+        "name": "created_at",
+        "notNull": true,
+        "type": "datetime"
+      },
+      {
+        "default": "now",
+        "name": "updated_at",
+        "notNull": true,
+        "type": "datetime"
+      }
+    ],
+    "controlledBy": [],
+    "dependsOn": [
+      "labs_dao"
+    ],
+    "failureModes": [],
+    "kind": "table",
+    "name": "Breakdex::DataStores::LabsTable",
+    "owns": [],
+    "primaryKey": [
+      "id"
+    ],
+    "purpose": "Practice projects and curated sets for focused breakdancing sessions",
+    "reads": [],
+    "safeChangeNotes": [],
+    "semantics": "A lab is a time-boxed practice container. Projects are multi-session efforts (e.g., 'learn windmill progression'). Sets are quick curated groups for a single session. Status tracks the breakdancer's journey from idea to clean execution.",
+    "sourceLocation": {
+      "file": "lib/breakdex/data_stores.rb",
+      "lineStart": 346
+    },
+    "states": {
+      "clean": {
+        "message": "Lab marked clean — the breakdancer has landed and polished the material",
+        "shows": "completed_badge"
+      },
+      "idea": {
+        "message": "Lab is just an idea — no practice sessions logged yet",
+        "shows": "spark_icon"
+      }
+    },
+    "status": [
+      "wip"
+    ],
+    "writes": []
+  },
+  {
+    "answers": {
+      "How many milestones are completed vs pending?": "SELECT CASE WHEN completed_at IS NOT NULL THEN 'done' ELSE 'pending' END AS status, COUNT(*) FROM milestones GROUP BY status",
+      "What milestones exist for this lab?": "SELECT * FROM milestones WHERE lab_id = ? ORDER BY created_at"
+    },
+    "breaksIf": [
+      "lab_deleted_without_cascade"
+    ],
+    "cluster": "DataStores",
+    "columns": [
+      {
+        "name": "id",
+        "notNull": true,
+        "type": "text"
+      },
+      {
+        "name": "lab_id",
+        "notNull": true,
+        "type": "text"
+      },
+      {
+        "minLength": 1,
+        "name": "title",
+        "notNull": true,
+        "type": "text"
+      },
+      {
+        "name": "notes",
+        "nullable": true,
+        "type": "text"
+      },
+      {
+        "name": "completed_at",
+        "nullable": true,
+        "type": "datetime"
+      },
+      {
+        "default": "now",
+        "name": "created_at",
+        "notNull": true,
+        "type": "datetime"
+      }
+    ],
+    "controlledBy": [],
+    "dependsOn": [
+      "labs_dao"
+    ],
+    "failureModes": [],
+    "foreignKeys": [
+      {
+        "column": "lab_id",
+        "references": "labs"
+      }
+    ],
+    "kind": "table",
+    "name": "Breakdex::DataStores::MilestonesTable",
+    "owns": [],
+    "primaryKey": [
+      "id"
+    ],
+    "purpose": "Goal markers within a lab — checkpoints the breakdancer aims to hit",
+    "reads": [
+      "labs_table"
+    ],
+    "readsFrom": [
+      "labs_table"
+    ],
+    "safeChangeNotes": [],
+    "semantics": "Milestones are specific achievements within a lab project. They provide structure and motivation — the breakdancer sets a goal ('land windmill 3x in a row') and checks it off when accomplished. Completing all milestones signals the lab is ready for 'clean' status.",
+    "sourceLocation": {
+      "file": "lib/breakdex/data_stores.rb",
+      "lineStart": 459
+    },
+    "states": {
+      "completed": {
+        "message": "completed_at is set — milestone achieved, timestamp records when",
+        "shows": "checked_badge_with_date"
+      },
+      "notCompleted": {
+        "message": "completed_at is NULL — milestone is still pending",
+        "shows": "open_checkbox"
+      }
+    },
+    "writes": []
+  },
+  {
+    "answers": {
+      "How many moves are in each learning state?": "SELECT learning_state, COUNT(*) FROM moves GROUP BY learning_state",
+      "What moves does the breakdancer know?": "SELECT * FROM moves WHERE archived_at IS NULL",
+      "Which moves have no video yet?": "SELECT * FROM moves WHERE video_path IS NULL AND archived_at IS NULL"
+    },
+    "breaksIf": [
+      "drift_migration_fails",
+      "name_uniqueness_trigger_dropped"
+    ],
+    "cluster": "DataStores",
+    "columns": [
+      {
+        "name": "id",
+        "notNull": true,
+        "type": "text"
+      },
+      {
+        "minLength": 1,
+        "name": "name",
+        "notNull": true,
+        "type": "text"
+      },
+      {
+        "default": "NEW",
+        "enum": [
+          "NEW",
+          "LEARNING",
+          "MASTERY"
+        ],
+        "name": "learning_state",
+        "notNull": true,
+        "type": "text"
+      },
+      {
+        "default": "default",
+        "name": "category",
+        "notNull": true,
+        "type": "text"
+      },
+      {
+        "name": "video_path",
+        "nullable": true,
+        "type": "text"
+      },
+      {
+        "name": "original_video_name",
+        "nullable": true,
+        "type": "text"
+      },
+      {
+        "name": "managed_album_asset_id",
+        "nullable": true,
+        "since": "v13",
+        "type": "text"
+      },
+      {
+        "name": "managed_album_filename",
+        "nullable": true,
+        "since": "v13",
+        "type": "text"
+      },
+      {
+        "name": "managed_album_name",
+        "nullable": true,
+        "since": "v13",
+        "type": "text"
+      },
+      {
+        "name": "archived_at",
+        "nullable": true,
+        "since": "v14",
+        "type": "datetime"
+      },
+      {
+        "name": "archive_reason",
+        "nullable": true,
+        "since": "v14",
+        "type": "text"
+      },
+      {
+        "name": "notes",
+        "nullable": true,
+        "since": "v11",
+        "type": "text"
+      },
+      {
+        "name": "content_hash",
+        "nullable": true,
+        "since": "v10",
+        "type": "text"
+      },
+      {
+        "default": "now",
+        "name": "created_at",
+        "notNull": true,
+        "type": "datetime"
+      }
+    ],
+    "concerns": [
+      "SyncAware",
+      "Archivable",
+      "ContentAddressed"
+    ],
+    "controlledBy": [],
+    "dependsOn": [
+      "moves_dao",
+      "video_service"
+    ],
+    "failureModes": [],
+    "kind": "table",
+    "name": "Breakdex::DataStores::MovesTable",
+    "owns": [
+      "sync_log_table"
+    ],
+    "primaryKey": [
+      "id"
+    ],
+    "purpose": "Stores every breakdancing move in the arsenal with video attachment and learning state",
+    "reads": [],
+    "safeChangeNotes": [],
+    "semantics": "Moves are the atomic unit of the breakdancer's arsenal. Every other entity (combos, reviews, FSRS cards, aura links, achievements) depends on moves existing. A move without a video is valid — it represents intent to learn.",
+    "sourceLocation": {
+      "file": "lib/breakdex/data_stores.rb",
+      "lineStart": 42
+    },
+    "states": {
+      "archived": {
+        "message": "Move excluded from arsenal, reviews, and combos but retained for history and sync",
+        "shows": "hidden_from_default_queries"
+      },
+      "noContentHash": {
+        "message": "Legacy move created before v10 — hash computed on next edit or sync",
+        "shows": "pending_hash_computation"
+      },
+      "noVideo": {
+        "message": "Move is valid — renders with placeholder, reviews without playback",
+        "shows": "placeholder_thumbnail"
+      }
+    },
+    "triggers": [
+      {
+        "description": "Enforces case-insensitive name uniqueness on INSERT (SQLite lacks partial unique indexes)",
+        "name": "moves_name_unique_insert"
+      },
+      {
+        "description": "Enforces case-insensitive name uniqueness on UPDATE",
+        "name": "moves_name_unique_update"
+      }
+    ],
+    "writes": [
+      "sync_log_table"
+    ],
+    "writesTo": [
+      "sync_log_table"
+    ]
+  },
+  {
+    "answers": {
+      "How many reviews has the breakdancer done today?": "SELECT COUNT(*) FROM reviews WHERE reviewed_at >= date('now')",
+      "What is the rating distribution for a move?": "SELECT rating, COUNT(*) FROM reviews WHERE move_id = ? GROUP BY rating",
+      "When was the last review session?": "SELECT MAX(reviewed_at) FROM reviews"
+    },
+    "breaksIf": [
+      "review_type_enum_changes",
+      "rating_enum_changes"
+    ],
+    "cluster": "DataStores",
+    "columns": [
+      {
+        "name": "id",
+        "notNull": true,
+        "type": "text"
+      },
+      {
+        "enum": [
+          "AGAIN",
+          "HARD",
+          "GOOD",
+          "EASY"
+        ],
+        "name": "rating",
+        "notNull": true,
+        "type": "text"
+      },
+      {
+        "enum": [
+          "MOVE",
+          "COMBO",
+          "MANUAL"
+        ],
+        "name": "review_type",
+        "notNull": true,
+        "type": "text"
+      },
+      {
+        "default": "now",
+        "name": "reviewed_at",
+        "notNull": true,
+        "type": "datetime"
+      },
+      {
+        "name": "move_id",
+        "nullable": true,
+        "type": "text"
+      },
+      {
+        "name": "combo_id",
+        "nullable": true,
+        "since": "v8",
+        "type": "text"
+      },
+      {
+        "name": "entity_id_snapshot",
+        "nullable": true,
+        "since": "v9",
+        "type": "text"
+      },
+      {
+        "name": "entity_type",
+        "nullable": true,
+        "since": "v9",
+        "type": "text"
+      },
+      {
+        "name": "entity_display_name",
+        "nullable": true,
+        "since": "v9",
+        "type": "text"
+      },
+      {
+        "name": "entity_category",
+        "nullable": true,
+        "since": "v9",
+        "type": "text"
+      },
+      {
+        "name": "fsrs_pre_state",
+        "nullable": true,
+        "type": "int"
+      },
+      {
+        "name": "fsrs_post_state",
+        "nullable": true,
+        "type": "int"
+      }
+    ],
+    "controlledBy": [],
+    "dependsOn": [
+      "reviews_dao"
+    ],
+    "failureModes": [],
+    "foreignKeys": [
+      {
+        "column": "move_id",
+        "references": "moves"
+      },
+      {
+        "column": "combo_id",
+        "references": "combos"
+      }
+    ],
+    "kind": "table",
+    "name": "Breakdex::DataStores::ReviewsTable",
+    "owns": [],
+    "primaryKey": [
+      "id"
+    ],
+    "purpose": "Immutable log of every flashcard review rating event",
+    "reads": [
+      "moves_table",
+      "combos_table",
+      "fsrs_cards_table"
+    ],
+    "readsFrom": [
+      "moves_table",
+      "combos_table",
+      "fsrs_cards_table"
+    ],
+    "safeChangeNotes": [],
+    "semantics": "Each row is a single review action — the breakdancer saw a card and rated it. Reviews are append-only and never edited. They feed analytics, progress tracking, and FSRS state transitions. The entity snapshot fields (v9+) preserve context even if the original entity is later deleted.",
+    "sourceLocation": {
+      "file": "lib/breakdex/data_stores.rb",
+      "lineStart": 228
+    },
+    "states": {
+      "comboDeleted": {
+        "message": "combo_id set to NULL via on_delete:set_null, but entity snapshot fields preserve context",
+        "shows": "orphaned_review_with_snapshot"
+      },
+      "moveDeleted": {
+        "message": "move_id set to NULL via on_delete:set_null, but entity_id_snapshot preserves the original reference",
+        "shows": "orphaned_review_with_snapshot"
+      },
+      "noFsrsState": {
+        "message": "fsrs_pre_state and fsrs_post_state are NULL — review was manual, not algorithm-driven",
+        "shows": "manual_review"
+      }
+    },
+    "writes": []
+  },
+  {
+    "answers": {
+      "Are there videos waiting to upload?": "SELECT * FROM sync_log WHERE video_synced = 0",
+      "What changes are pending sync?": "SELECT * FROM sync_log WHERE synced = 0 ORDER BY changed_at",
+      "What was the last synced change?": "SELECT * FROM sync_log WHERE synced = 1 ORDER BY changed_at DESC LIMIT 1"
+    },
+    "breaksIf": [
+      "sync_dao_stops_writing",
+      "action_enum_changes"
+    ],
+    "cluster": "DataStores",
+    "columns": [
+      {
+        "name": "entity_id",
+        "notNull": true,
+        "type": "text"
+      },
+      {
+        "name": "entity_table",
+        "notNull": true,
+        "type": "text"
+      },
+      {
+        "enum": [
+          "create",
+          "update",
+          "delete"
+        ],
+        "name": "action",
+        "notNull": true,
+        "type": "text"
+      },
+      {
+        "default": "now",
+        "name": "changed_at",
+        "notNull": true,
+        "type": "datetime"
+      },
+      {
+        "default": false,
+        "name": "synced",
+        "notNull": true,
+        "type": "boolean"
+      },
+      {
+        "default": true,
+        "name": "video_synced",
+        "notNull": true,
+        "type": "boolean"
+      }
+    ],
+    "controlledBy": [],
+    "dependsOn": [
+      "sync_dao"
+    ],
+    "failureModes": [],
+    "kind": "table",
+    "name": "Breakdex::DataStores::SyncLogTable",
+    "owns": [],
+    "primaryKey": [
+      "entity_id",
+      "entity_table",
+      "action"
+    ],
+    "purpose": "Change-tracking log for two-phase cloud sync — records every mutation",
+    "reads": [
+      "moves_table",
+      "combos_table",
+      "reviews_table"
+    ],
+    "readsFrom": [
+      "moves_table",
+      "combos_table",
+      "reviews_table"
+    ],
+    "safeChangeNotes": [],
+    "semantics": "Every create, update, or delete on a SyncAware table writes a row here. The sync engine reads unsynced rows, pushes metadata, then marks synced. Video sync is tracked separately via video_synced. This is the outbox pattern — reliable delivery even if the app crashes mid-sync.",
+    "sourceLocation": {
+      "file": "lib/breakdex/data_stores.rb",
+      "lineStart": 643
+    },
+    "states": {
+      "allSynced": {
+        "message": "No pending rows — all mutations have been pushed to cloud",
+        "shows": "green_checkmark"
+      },
+      "videoPending": {
+        "message": "Metadata synced but video binary still uploading — large file transfer in progress",
+        "shows": "upload_progress_indicator"
+      }
+    },
+    "writes": []
+  },
+  {
+    "answers": {
+      "What operations are queued, ordered by priority?": "SELECT * FROM sync_operations WHERE status = 'queued' ORDER BY priority DESC, created_at ASC",
+      "What operations have exhausted retries?": "SELECT * FROM sync_operations WHERE status = 'failed' AND retry_count >= max_retries",
+      "What sync operations are currently running?": "SELECT * FROM sync_operations WHERE status = 'in_progress'"
+    },
+    "breaksIf": [
+      "operation_type_enum_changes",
+      "status_enum_changes",
+      "provider_id_fk_integrity"
+    ],
+    "cluster": "DataStores",
+    "columns": [
+      {
+        "name": "id",
+        "notNull": true,
+        "type": "text"
+      },
+      {
+        "name": "content_hash",
+        "notNull": true,
+        "type": "text"
+      },
+      {
+        "name": "provider_id",
+        "notNull": true,
+        "type": "text"
+      },
+      {
+        "enum": [
+          "upload",
+          "download",
+          "verify",
+          "delete_remote"
+        ],
+        "name": "operation_type",
+        "notNull": true,
+        "type": "text"
+      },
+      {
+        "default": "queued",
+        "enum": [
+          "queued",
+          "in_progress",
+          "completed",
+          "failed"
+        ],
+        "name": "status",
+        "notNull": true,
+        "type": "text"
+      },
+      {
+        "default": 0,
+        "name": "priority",
+        "notNull": true,
+        "type": "int"
+      },
+      {
+        "default": 0,
+        "name": "retry_count",
+        "notNull": true,
+        "type": "int"
+      },
+      {
+        "default": 3,
+        "name": "max_retries",
+        "notNull": true,
+        "type": "int"
+      },
+      {
+        "name": "error_message",
+        "nullable": true,
+        "type": "text"
+      },
+      {
+        "default": 0,
+        "name": "bytes_transferred",
+        "notNull": true,
+        "type": "int"
+      },
+      {
+        "default": 0,
+        "name": "total_bytes",
+        "notNull": true,
+        "type": "int"
+      },
+      {
+        "default": "now",
+        "name": "created_at",
+        "notNull": true,
+        "type": "datetime"
+      },
+      {
+        "name": "started_at",
+        "nullable": true,
+        "type": "datetime"
+      },
+      {
+        "name": "completed_at",
+        "nullable": true,
+        "type": "datetime"
+      }
+    ],
+    "controlledBy": [],
+    "dependsOn": [
+      "sync_operations_dao"
+    ],
+    "failureModes": [],
+    "indexes": [
+      {
+        "columns": [
+          "status",
+          "priority"
+        ],
+        "name": "idx_sync_operations_status"
+      }
+    ],
+    "kind": "table",
+    "name": "Breakdex::DataStores::SyncOperationsTable",
+    "owns": [],
+    "primaryKey": [
+      "id"
+    ],
+    "purpose": "Queue of pending and in-progress sync operations across all providers",
+    "reads": [
+      "asset_manifest_table",
+      "sync_providers_table",
+      "asset_copies_table"
+    ],
+    "readsFrom": [
+      "asset_manifest_table",
+      "sync_providers_table",
+      "asset_copies_table"
+    ],
+    "safeChangeNotes": [],
+    "semantics": "Each row is a single sync task — upload, download, verify, or delete. Operations are queued, prioritized, and retried on failure. The sync engine processes this table as a work queue, advancing status from queued through in_progress to completed or failed. Priority and retry logic ensure important assets sync first and transient errors are tolerated.",
+    "sourceLocation": {
+      "file": "lib/breakdex/data_stores.rb",
+      "lineStart": 848
+    },
+    "states": {
+      "failedWithRetriesRemaining": {
+        "message": "Operation failed but retry_count < max_retries — will be retried automatically",
+        "shows": "retry_pending_indicator"
+      },
+      "inProgress": {
+        "message": "Actively transferring — bytes_transferred/total_bytes shows progress percentage",
+        "shows": "progress_bar"
+      },
+      "permanentlyFailed": {
+        "message": "retry_count >= max_retries — requires manual intervention or config fix",
+        "shows": "error_badge"
+      },
+      "queued": {
+        "message": "Operation waiting to be picked up by sync engine — ordered by priority",
+        "shows": "pending_in_queue"
+      }
+    },
+    "writes": []
+  },
+  {
+    "answers": {
+      "How much cloud storage is remaining?": "SELECT display_name, quota_bytes - used_bytes AS remaining FROM sync_providers WHERE quota_bytes IS NOT NULL",
+      "What cloud providers are enabled?": "SELECT * FROM sync_providers WHERE enabled = 1",
+      "When was the last successful auth for each provider?": "SELECT display_name, last_auth_at FROM sync_providers ORDER BY last_auth_at DESC"
+    },
+    "breaksIf": [
+      "provider_type_enum_changes",
+      "config_json_schema_changes"
+    ],
+    "cluster": "DataStores",
+    "columns": [
+      {
+        "name": "id",
+        "notNull": true,
+        "type": "text"
+      },
+      {
+        "enum": [
+          "icloud",
+          "gdrive",
+          "s3"
+        ],
+        "name": "provider_type",
+        "notNull": true,
+        "type": "text"
+      },
+      {
+        "name": "display_name",
+        "notNull": true,
+        "type": "text"
+      },
+      {
+        "default": true,
+        "name": "enabled",
+        "notNull": true,
+        "type": "boolean"
+      },
+      {
+        "name": "config_json",
+        "nullable": true,
+        "type": "text"
+      },
+      {
+        "name": "quota_bytes",
+        "nullable": true,
+        "type": "int"
+      },
+      {
+        "name": "used_bytes",
+        "nullable": true,
+        "type": "int"
+      },
+      {
+        "name": "last_auth_at",
+        "nullable": true,
+        "type": "datetime"
+      },
+      {
+        "default": "now",
+        "name": "created_at",
+        "notNull": true,
+        "type": "datetime"
+      }
+    ],
+    "controlledBy": [],
+    "dependsOn": [
+      "sync_providers_dao"
+    ],
+    "failureModes": [],
+    "kind": "table",
+    "name": "Breakdex::DataStores::SyncProvidersTable",
+    "owns": [],
+    "primaryKey": [
+      "id"
+    ],
+    "purpose": "Configured cloud storage providers with auth state and quota tracking",
+    "reads": [
+      "asset_copies_table"
+    ],
+    "readsFrom": [
+      "asset_copies_table"
+    ],
+    "safeChangeNotes": [],
+    "semantics": "Each row is a cloud provider the breakdancer has connected — iCloud, Google Drive, or S3. The config_json holds provider-specific settings. Quota tracking helps the UI warn when storage is running low. Disabling a provider pauses all sync operations without losing configuration.",
+    "sourceLocation": {
+      "file": "lib/breakdex/data_stores.rb",
+      "lineStart": 801
+    },
+    "states": {
+      "disabled": {
+        "message": "Provider disabled — all sync operations paused, configuration retained",
+        "shows": "paused_provider_badge"
+      },
+      "noAuth": {
+        "message": "last_auth_at is NULL — provider configured but never authenticated",
+        "shows": "auth_required_warning"
+      },
+      "quotaUnknown": {
+        "message": "quota_bytes NULL — provider does not report quota (e.g., local-only fallback)",
+        "shows": "no_quota_display"
+      }
+    },
+    "writes": []
+  },
+  {
+    "breaksIf": [
+      "color_token_names_change",
+      "font_asset_missing",
+      "theme_builder_logic_changes"
+    ],
+    "cluster": "DesignSystem",
+    "configuredBy": [
+      "theme_setting_provider",
+      "accent_color_provider",
+      "learning_state_colors_provider"
+    ],
+    "controlledBy": [
+      "theme_setting_provider",
+      "accent_color_provider",
+      "learning_state_colors_provider"
+    ],
+    "failureModes": [
+      "Missing font asset → fallback to system font (ugly but functional)"
+    ],
+    "kind": "theme",
+    "name": "Breakdex::DesignSystem::VisualLanguage",
+    "owns": [],
+    "purpose": "Tokenized design system — colors, spacing, typography, depth, theme switching",
+    "reads": [],
+    "rendersWith": [
+      "every_screen"
+    ],
+    "safeChangeNotes": [
+      "Adding new tokens is safe — existing tokens are stable contracts"
+    ],
+    "sourceLocation": {
+      "file": "lib/breakdex/architecture.rb",
+      "lineStart": 382
+    },
+    "writes": []
+  },
+  {
+    "answers": {
+      "How do I add a new theme mode?": "add_a_mode_entry_with_bg_card_fill_text_secondary_separator",
+      "What color is the background?": "depends_on_active_mode",
+      "Why four modes instead of two?": "mono_modes_reduce_visual_noise_for_accessibility_and_focus"
+    },
+    "breaksIf": [
+      "token_key_renamed_without_migration",
+      "mode_missing_required_surface_key",
+      "accent_value_fails_contrast_check"
+    ],
+    "cluster": "DesignTokens",
+    "configuredBy": [
+      "theme_setting_provider",
+      "accent_color_provider",
+      "learning_state_colors_provider"
+    ],
+    "controlledBy": [
+      "theme_setting_provider",
+      "accent_color_provider",
+      "learning_state_colors_provider"
+    ],
+    "failureModes": [],
+    "kind": "token",
+    "modes": {
+      "dark": {
+        "bg": "#090B10",
+        "card": "#11141B",
+        "fill": "#1A1F29",
+        "secondary": "#A7B1C2",
+        "separator": "#283041",
+        "text": "#F7FAFF"
+      },
+      "light": {
+        "bg": "#F8FAFC",
+        "card": "#FFFFFF",
+        "fill": "#F1F5F9",
+        "secondary": "#5A6272",
+        "separator": "#D9E0EA",
+        "text": "#0B0D12"
+      },
+      "monoDark": {
+        "bg": "#090909",
+        "card": "#111111",
+        "fill": "#181818",
+        "secondary": "#B3B3B3",
+        "separator": "#F4F4F4",
+        "text": "#F4F4F4"
+      },
+      "monoLight": {
+        "bg": "#F7F7F7",
+        "card": "#FFFFFF",
+        "fill": "#F0F0F0",
+        "secondary": "#5F5F5F",
+        "separator": "#111111",
+        "text": "#111111"
+      }
+    },
+    "name": "Breakdex::DesignTokens::ColorSystem",
+    "owns": [],
+    "purpose": "Adaptive color palette with four theme modes and semantic state/action colors",
+    "reads": [],
+    "safeChangeNotes": [],
+    "semantics": "Maps every surface, text, and interactive element to a named color token so the UI never references raw hex values directly. Mode switching is instant because every widget reads from the same token map — only the underlying values rotate.",
+    "sourceLocation": {
+      "file": "lib/breakdex/design_tokens.rb",
+      "lineStart": 25
+    },
+    "values": {
+      "accent": "#1F5EFF",
+      "actionAgain": "#C23B2A",
+      "actionEasy": "#0D9F9A",
+      "actionGood": "#1F7A4F",
+      "actionHard": "#B7791F",
+      "stateLearning": "#2F6BFF",
+      "stateMastery": "#1F8A70",
+      "stateNew": "#E45D7A"
+    },
+    "writes": []
+  },
+  {
+    "answers": {
+      "How do shadow presets differ from depth levels?": "presets_are_shorthand_for_box_shadow_only_levels_include_scale_and_parallax",
+      "What prevents z-index conflicts?": "fixed_z_index_scale_with_five_named_tiers",
+      "Which depth level for a bottom sheet?": "overlay_level_with_blur_20_and_parallax_1_5"
+    },
+    "breaksIf": [
+      "z_index_values_overlap",
+      "depth_level_missing_required_key",
+      "shadow_color_format_invalid"
+    ],
+    "cluster": "DesignTokens",
+    "configuredBy": [
+      "depth_provider",
+      "reduced_motion_provider"
+    ],
+    "controlledBy": [
+      "depth_provider",
+      "reduced_motion_provider"
+    ],
+    "failureModes": [],
+    "kind": "token",
+    "name": "Breakdex::DesignTokens::Depth",
+    "owns": [],
+    "purpose": "Layered depth system with z-index, parametric depth levels, and shadow presets",
+    "reads": [],
+    "safeChangeNotes": [],
+    "scale": {
+      "background": -1,
+      "content": 0,
+      "overlay": 2,
+      "raised": 1,
+      "top": 3
+    },
+    "semantics": "Every elevated surface picks a depth level (sunken through overlay) which bundles scale, blur, shadow, and parallax into a single semantic choice. Shadow presets offer shorthand for common elevation patterns. Z-index values prevent layer fights by giving each tier a fixed lane.",
+    "sourceLocation": {
+      "file": "lib/breakdex/design_tokens.rb",
+      "lineStart": 185
+    },
+    "states": {
+      "reducedMotionEnabled": {
+        "blur": 0,
+        "parallax": 0,
+        "shadowOpacity": "unchanged"
+      }
+    },
+    "values": {
+      "elevated": {
+        "blur": 0,
+        "parallax": 0.5,
+        "scale": 1,
+        "shadowBlur": 16,
+        "shadowOffsetY": 4,
+        "shadowOpacity": 0.12
+      },
+      "flat": {
+        "blur": 0,
+        "parallax": 0,
+        "scale": 1,
+        "shadowBlur": 8,
+        "shadowOffsetY": 2,
+        "shadowOpacity": 0.06
+      },
+      "floating": {
+        "blur": 0,
+        "parallax": 1,
+        "scale": 1.005,
+        "shadowBlur": 28,
+        "shadowOffsetY": 8,
+        "shadowOpacity": 0.18
+      },
+      "overlayLevel": {
+        "blur": 20,
+        "parallax": 1.5,
+        "scale": 1.01,
+        "shadowBlur": 40,
+        "shadowOffsetY": 16,
+        "shadowOpacity": 0.24
+      },
+      "shadowFocus": {
+        "blur": 34,
+        "darkColor": "#66000000",
+        "lightColor": "#260F0B08",
+        "offsetY": 16
+      },
+      "shadowLayered": {
+        "ambient": {
+          "blur": 20,
+          "darkColor": "#42000000",
+          "lightColor": "#140F0B08"
+        },
+        "key": {
+          "blur": 16,
+          "darkColor": "#52000000",
+          "lightColor": "#1A0F0B08"
+        }
+      },
+      "shadowRaised": {
+        "blur": 22,
+        "darkColor": "#52000000",
+        "lightColor": "#1A0F0B08",
+        "offsetY": 10
+      },
+      "shadowSoft": {
+        "blur": 12,
+        "darkColor": "#42000000",
+        "lightColor": "#140F0B08",
+        "offsetY": 4
+      },
+      "sunken": {
+        "blur": 0,
+        "parallax": 0,
+        "scale": 0.98,
+        "shadowOpacity": 0
+      }
+    },
+    "writes": []
+  },
+  {
+    "answers": {
+      "How do I pick between sm and md?": "sm_for_related_elements_md_for_section_boundaries",
+      "What is screenEdge for?": "horizontal_inset_on_full_width_scrollable_screens",
+      "What padding should a card use?": "md_16_for_internal_padding_sm_8_for_tight_elements"
+    },
+    "breaksIf": [
+      "spacing_value_changed_without_visual_audit",
+      "screen_edge_removed_causing_edge_to_edge_bleed",
+      "radius_scale_inverted"
+    ],
+    "cluster": "DesignTokens",
+    "configuredBy": [
+      "media_query_provider",
+      "accessibility_text_scale_provider"
+    ],
+    "controlledBy": [
+      "media_query_provider",
+      "accessibility_text_scale_provider"
+    ],
+    "failureModes": [],
+    "kind": "token",
+    "name": "Breakdex::DesignTokens::Spacing",
+    "owns": [],
+    "purpose": "Consistent spacing ramp and border-radius scale for layout harmony",
+    "reads": [],
+    "safeChangeNotes": [],
+    "scale": {
+      "lg": 24,
+      "md": 16,
+      "screenEdge": 20,
+      "sm": 8,
+      "xl": 32,
+      "xs": 4,
+      "xxl": 48
+    },
+    "semantics": "A small set of named spacing values that every widget uses for padding, margins, and gaps. The radius scale is separate because border radii follow a different visual progression than spacing. screen_edge is the universal horizontal inset for full-width screens.",
+    "sourceLocation": {
+      "file": "lib/breakdex/design_tokens.rb",
+      "lineStart": 142
+    },
+    "values": {
+      "radiusLg": 22,
+      "radiusMd": 16,
+      "radiusSm": 10,
+      "radiusXl": 30,
+      "radiusXs": 6
+    },
+    "writes": []
+  },
+  {
+    "answers": {
+      "How do I add a new type scale step?": "add_entry_to_scale_hash_and_reference_in_text_theme",
+      "What font is active?": "read_font_family_provider_defaults_to_inter",
+      "Why Carbon Productive over Material type scale?": "tighter_vertical_rhythm_for_dense_card_layouts"
+    },
+    "breaksIf": [
+      "font_asset_missing_from_pubspec",
+      "scale_key_renamed_without_updating_widgets",
+      "line_height_removed_causing_text_overlap"
+    ],
+    "cluster": "DesignTokens",
+    "configuredBy": [
+      "font_family_provider",
+      "text_scale_factor_provider"
+    ],
+    "controlledBy": [
+      "font_family_provider",
+      "text_scale_factor_provider"
+    ],
+    "failureModes": [],
+    "kind": "token",
+    "name": "Breakdex::DesignTokens::Typography",
+    "owns": [],
+    "purpose": "IBM Carbon Productive type scale with selectable font families",
+    "reads": [],
+    "safeChangeNotes": [],
+    "scale": {
+      "bodyMedium": {
+        "lineHeight": 24,
+        "size": 16,
+        "weight": 400
+      },
+      "bodySmall": {
+        "lineHeight": 20,
+        "size": 14,
+        "weight": 400
+      },
+      "caption": {
+        "lineHeight": 16,
+        "size": 12,
+        "weight": 500
+      },
+      "sectionHeader": {
+        "letterSpacing": 1.2,
+        "lineHeight": 16,
+        "size": 12,
+        "weight": 700
+      },
+      "titleLarge": {
+        "lineHeight": 36,
+        "size": 30,
+        "weight": 700
+      },
+      "titleMedium": {
+        "lineHeight": 30,
+        "size": 24,
+        "weight": 600
+      },
+      "titleSmall": {
+        "lineHeight": 26,
+        "size": 20,
+        "weight": 600
+      }
+    },
+    "semantics": "Defines a fixed set of size/weight/line-height triples that every text widget references by semantic name (title_large, body_small, etc.). Font family is orthogonal — switching from Inter to Outfit re-renders all text without touching the scale.",
+    "sourceLocation": {
+      "file": "lib/breakdex/design_tokens.rb",
+      "lineStart": 92
+    },
+    "values": {
+      "inter": "Inter",
+      "jetbrainsMono": "JetBrains Mono",
+      "outfit": "Outfit",
+      "poppins": "Poppins",
+      "spaceMono": "Space Mono",
+      "system": "platform native"
+    },
+    "writes": []
+  },
+  {
+    "cluster": "Experimental",
+    "controlledBy": [],
+    "dependsOn": [
+      "moves_dao"
+    ],
+    "failureModes": [],
+    "kind": "feature",
+    "name": "Breakdex::Experimental::Battle",
+    "owns": [
+      "battle_results_table"
+    ],
+    "purpose": "Competitive practice mode with round-based scoring",
+    "reads": [
+      "moves_table",
+      "battle_results_table"
+    ],
+    "readsFrom": [
+      "moves_table",
+      "battle_results_table"
+    ],
+    "routes": [
+      "/battle"
+    ],
+    "safeChangeNotes": [
+      "Fully isolated — no other feature depends on battle results"
+    ],
+    "sourceLocation": {
+      "file": "lib/breakdex/architecture.rb",
+      "lineStart": 482
+    },
+    "status": [
+      "wip"
+    ],
+    "writes": [
+      "battle_results_table"
+    ],
+    "writesTo": [
+      "battle_results_table"
+    ]
+  },
+  {
+    "cluster": "Experimental",
+    "controlledBy": [],
+    "dependsOn": [
+      "moves_dao",
+      "labs_dao"
+    ],
+    "failureModes": [],
+    "kind": "feature",
+    "name": "Breakdex::Experimental::Lab",
+    "owns": [
+      "labs_table",
+      "lab_moves_table",
+      "lab_entries_table"
+    ],
+    "purpose": "Sprint planning and research groups — curated move clusters with session logging",
+    "reads": [
+      "labs_table",
+      "lab_moves_table",
+      "lab_entries_table",
+      "moves_table"
+    ],
+    "readsFrom": [
+      "labs_table",
+      "lab_moves_table",
+      "lab_entries_table",
+      "moves_table"
+    ],
+    "routes": [
+      "/lab",
+      "/lab/:id"
+    ],
+    "safeChangeNotes": [
+      "Largely self-contained — minimal downstream impact"
+    ],
+    "sourceLocation": {
+      "file": "lib/breakdex/architecture.rb",
+      "lineStart": 469
+    },
+    "status": [
+      "wip"
+    ],
+    "writes": [
+      "labs_table",
+      "lab_moves_table",
+      "lab_entries_table"
+    ],
+    "writesTo": [
+      "labs_table",
+      "lab_moves_table",
+      "lab_entries_table"
+    ]
+  },
+  {
+    "answers": {
+      "how do moves connect?": "Directed edges with affinity: natural (flows easily), possible (doable with effort), stretch (challenging but learnable)",
+      "what is a flow graph preset?": "A saved graph configuration — which subset you're viewing. isDefault marks the active preset."
+    },
+    "breaksIf": [
+      "aura_links_schema_changes",
+      "move_id_format_changes"
+    ],
+    "cluster": "FlowGraph",
+    "controlledBy": [],
+    "dependsOn": [
+      "aura_dao",
+      "moves_dao"
+    ],
+    "failureModes": [
+      "Graph rendering performance degrades with many nodes (>200)"
+    ],
+    "kind": "feature",
+    "name": "Breakdex::FlowGraph::AuraNetwork",
+    "owns": [
+      "aura_links_table",
+      "aura_presets_table"
+    ],
+    "purpose": "Directed graph of move transitions with affinity weights (natural/possible/stretch)",
+    "reads": [
+      "aura_links_table",
+      "moves_table",
+      "aura_presets_table"
+    ],
+    "readsFrom": [
+      "aura_links_table",
+      "moves_table",
+      "aura_presets_table"
+    ],
+    "rendersWith": [
+      "flow_screen",
+      "move_graph_provider",
+      "category_cluster_provider"
+    ],
+    "routes": [
+      "/flow",
+      "/flow/move/:id",
+      "/flow/inspector"
+    ],
+    "safeChangeNotes": [
+      "Graph visualization is isolated from data writes"
+    ],
+    "semantics": "The flow graph maps how moves connect — each directed edge says 'from move A, you can flow to move B'. Affinities encode how natural the transition feels. The graph is the breakdancer's movement vocabulary expressed as connections, not just a list.",
+    "sourceLocation": {
+      "file": "lib/breakdex/architecture.rb",
+      "lineStart": 242
+    },
+    "states": {
+      "noLinks": {
+        "message": "No transitions mapped — add links between moves to build the flow",
+        "shows": "empty_graph"
+      },
+      "tooManyNodes": {
+        "message": "Graph rendering slows above 200 nodes — use category clustering",
+        "shows": "performance_degradation",
+        "threshold": 200
+      }
+    },
+    "status": [
+      "partially_wip"
+    ],
+    "validatedBy": [
+      "aura_dao_test",
+      "maestro_flow_clarity"
+    ],
+    "writes": [
+      "aura_links_table",
+      "aura_presets_table"
+    ],
+    "writesTo": [
+      "aura_links_table",
+      "aura_presets_table"
+    ]
+  },
+  {
+    "answers": {
+      "what do I need to add a new table?": {
+        "dao": "DAO class in core/database/daos/",
+        "drift": "Dart table class in core/database/tables/",
+        "dsl": "Table node in data_stores.rb with columns, semantics, answers",
+        "migration": "Increment schema version in database.dart",
+        "provider": "Riverpod Provider in providers/ or core/providers/",
+        "sync": "Add SyncAware concern if cloud-synced"
+      },
+      "what do I need to build a new screen?": {
+        "assignment": "tab (bottom nav) or modal (full-screen)",
+        "data": "reads_from tables via DAO → Provider → Screen chain",
+        "pattern": "SliverFillRemaining for empty/loading/error, StreamProvider for data",
+        "route": "GoRouter path in app_router.dart",
+        "states": "empty_state, loading_state, error_state (AsyncValue.when pattern)",
+        "tokens": "DesignTokens::ColorSystem, Typography, Spacing, Depth",
+        "verify": "breakdex verify after adding (checks route exists)"
+      },
+      "what is breakdex?": "A pocket video database that turns breakdancing practice into a spaced-repetition learning system — part memory machine, part movement journal",
+      "what makes breakdex different?": "Video-first (not text-first), FSRS-powered (not simple intervals), offline-first (not cloud-dependent), with a flow graph for move transitions that no other practice tool offers.",
+      "what problem does breakdex solve?": "Remembering and connecting moves over weeks and months. No notebook, Instagram save folder, or YouTube playlist handles the combination of video capture, spaced repetition, and transition mapping.",
+      "who is breakdex for?": "Breakdancers who want to remember and connect their moves over time. Solo practitioners who take practice seriously enough to track it."
+    },
+    "cluster": "Identity",
+    "controlledBy": [],
+    "dependsOn": [
+      "MemoryMachine",
+      "MovementJournal",
+      "VisualLanguage",
+      "AssetSyncEngine"
+    ],
+    "failureModes": [],
+    "invariants": [
+      {
+        "enforcedBy": "drift_sqlite_local_storage",
+        "rule": "Offline-first — the app must be fully functional without network"
+      },
+      {
+        "enforcedBy": "content_addressed_asset_manifest",
+        "rule": "Video-first — storage cost accepted for learning quality"
+      },
+      {
+        "enforcedBy": "local_database_architecture",
+        "rule": "Single-user — no real-time collaboration, no shared state"
+      },
+      {
+        "enforcedBy": "learning_state_from_fsrs_state",
+        "rule": "Honest mastery — FSRS-driven states, never manually inflated"
+      }
+    ],
+    "kind": "system",
+    "name": "Breakdex::Identity::BreakdexIdentity",
+    "owns": [],
+    "purpose": "The product identity — what breakdex IS, who it's for, what makes it different",
+    "reads": [],
+    "safeChangeNotes": [],
+    "semantics": "Breakdex is a video-first spaced-repetition practice engine for breakdancers. Part memory machine (FSRS scheduling, retention modeling, honest mastery tracking), part movement journal (video capture, combo sequencing, flow graph exploration). Built offline-first for a single user who takes their practice seriously.",
+    "sourceLocation": {
+      "file": "lib/breakdex/identity.rb",
+      "lineStart": 107
+    },
+    "states": {
+      "firstLaunch": {
+        "allows": [
+          "add_move",
+          "import_from_photos",
+          "record_video"
+        ],
+        "message": "Welcome — tap + to add your first breakdancing move",
+        "shows": "empty_arsenal"
+      },
+      "offline": {
+        "allows": [
+          "all_features"
+        ],
+        "blocks": [
+          "cloud_sync",
+          "auth_refresh"
+        ],
+        "message": "Everything works offline — sync happens when connectivity returns",
+        "shows": "fully_functional"
+      }
+    },
+    "writes": []
+  },
+  {
+    "answers": {
+      "how accurate is the scheduling?": "FSRS 2.0 models stability (days until 85% retention) and difficulty (0-10). Motor skills decay slower than vocabulary — desiredRetention set to 0.85.",
+      "how does breakdex help me remember moves?": "FSRS 2.0 algorithm models forgetting curves — schedules reviews at the point where you're about to forget, keeping retention at 85%",
+      "what is the mastery system?": "Three states: NEW (never reviewed), LEARNING (reviewing, interval < 21 days), MASTERY (graduated, stable long-term memory). FSRS state machine drives transitions."
+    },
+    "cluster": "Identity",
+    "configuredBy": [
+      "fsrs_config",
+      "review_session_provider"
+    ],
+    "controlledBy": [
+      "fsrs_config",
+      "review_session_provider"
+    ],
+    "dependsOn": [
+      "FsrsScheduler",
+      "FlashcardReview",
+      "ProgressDashboard"
+    ],
+    "failureModes": [],
+    "invariants": [
+      {
+        "enforcedBy": "fsrs_service",
+        "rule": "Mastery states must be honest — derived from FSRS, never manually inflated"
+      },
+      {
+        "enforcedBy": "reviews_table_snapshots",
+        "rule": "Review history is immutable — snapshots entity identity at review time"
+      },
+      {
+        "enforcedBy": "fsrs_cards_dao_ensure_card",
+        "rule": "Every reviewable entity gets an FSRS card on first review, not on creation"
+      }
+    ],
+    "kind": "system",
+    "name": "Breakdex::Identity::MemoryMachine",
+    "owns": [],
+    "purpose": "The scientific side — FSRS scheduling, retention modeling, honest mastery tracking",
+    "reads": [
+      "fsrs_cards_table",
+      "reviews_table",
+      "achievements_table",
+      "milestones_table"
+    ],
+    "readsFrom": [
+      "fsrs_cards_table",
+      "reviews_table",
+      "achievements_table",
+      "milestones_table"
+    ],
+    "safeChangeNotes": [],
+    "semantics": "Breakdex as a memory machine treats breakdancing moves as knowledge to be retained over time. It models human forgetting curves, schedules reviews at optimal intervals, and tracks mastery through three honest states (NEW → LEARNING → MASTERY). No vanity metrics — if you forgot a move, the system says so.",
+    "sourceLocation": {
+      "file": "lib/breakdex/identity.rb",
+      "lineStart": 14
+    },
+    "states": {
+      "allMastered": {
+        "message": "All moves at mastery — maintenance reviews will keep them there",
+        "shows": "celebration"
+      },
+      "longAbsence": {
+        "message": "Cards have decayed — FSRS recalculates intervals based on actual elapsed time",
+        "shows": "overdue_cards"
+      },
+      "noReviews": {
+        "message": "Start reviewing to see your progress — the memory model needs data",
+        "shows": "empty_progress"
+      }
+    },
+    "writes": []
+  },
+  {
+    "answers": {
+      "how does breakdex capture my practice?": "Video-first — every move can have a video recording. Moves compose into combos (ordered sequences). The flow graph maps transition affinities between moves (natural/possible/stretch).",
+      "what are labs for?": "Sprint containers — pick moves, set a goal (idea → attempting → landed → clean), log video entries per session. Labs focus practice on specific skills.",
+      "what is the flow graph?": "A directed graph of move-to-move transitions with affinity weights. Each edge says 'from move A, you can transition to move B with affinity X'. Natural flows easily, possible is doable, stretch is challenging."
+    },
+    "cluster": "Identity",
+    "configuredBy": [
+      "video_service",
+      "native_video_import_plugin"
+    ],
+    "controlledBy": [
+      "video_service",
+      "native_video_import_plugin"
+    ],
+    "dependsOn": [
+      "MoveLibrary",
+      "ComboSequencer",
+      "AuraNetwork",
+      "Lab",
+      "Battle"
+    ],
+    "failureModes": [],
+    "invariants": [
+      {
+        "enforcedBy": "video_path_resolver",
+        "rule": "Video paths stored as relative, resolved to absolute at read time"
+      },
+      {
+        "enforcedBy": "sqlite_trigger",
+        "rule": "Move names are unique (case-insensitive) across moves AND combos"
+      }
+    ],
+    "kind": "system",
+    "name": "Breakdex::Identity::MovementJournal",
+    "owns": [],
+    "purpose": "The creative side — video-first documentation, combo sequencing, flow graph exploration",
+    "reads": [
+      "moves_table",
+      "combos_table",
+      "aura_links_table",
+      "labs_table"
+    ],
+    "readsFrom": [
+      "moves_table",
+      "combos_table",
+      "aura_links_table",
+      "labs_table"
+    ],
+    "safeChangeNotes": [],
+    "semantics": "Breakdex as a movement journal treats breakdancing as a personal vocabulary of physical expression. Each move is captured on video, combos encode choreographic thinking, and the flow graph maps how moves connect into sequences. The lab is where you plan practice sprints and the battle mode tests what you know under pressure.",
+    "sourceLocation": {
+      "file": "lib/breakdex/identity.rb",
+      "lineStart": 61
+    },
+    "states": {
+      "noCombos": {
+        "message": "No combos yet — combos compose moves into sequences",
+        "shows": "empty_combos_tab"
+      },
+      "noFlowLinks": {
+        "message": "No transitions mapped yet — add links between moves to build the flow graph",
+        "shows": "empty_graph"
+      },
+      "noVideo": {
+        "message": "Move is valid without video — captures the name and category, reviewable immediately",
+        "shows": "placeholder_thumbnail"
+      }
+    },
+    "writes": []
+  },
+  {
+    "answers": {
+      "Can the user dismiss it early?": "Yes — tap anywhere to dismiss immediately",
+      "How long does the celebration last?": "1500ms total — title scales in during 0-30%, fades out during 70-100%",
+      "How many particles does the celebration use?": "28 mixed circles and rectangles, colored with learning-state tokens"
+    },
+    "cluster": "Motion",
+    "configuredBy": [
+      "review_card_display_settings_provider"
+    ],
+    "controlledBy": [
+      "review_card_display_settings_provider"
+    ],
+    "curves": {
+      "fadeOut": "easeOut",
+      "titleScale": "elasticOut"
+    },
+    "durations": {
+      "fadeOutStart": 1050,
+      "titleIn": 450,
+      "total": 1500
+    },
+    "failureModes": [],
+    "kind": "animation",
+    "name": "Breakdex::Motion::CelebrationOverlay",
+    "owns": [],
+    "purpose": "Full-screen confetti particle burst for review milestones",
+    "reads": [],
+    "rendersWith": [
+      "flashcard_review_screen"
+    ],
+    "respects": [
+      "prefers_reduced_motion",
+      "disable_animations"
+    ],
+    "safeChangeNotes": [],
+    "semantics": "Fires after review milestones (streak, mastery unlock). 28 particles — mixed circles and rectangles — burst from center with physics-based arcs. Title scales in with elasticOut, entire overlay fades out in the final 30% of the timeline. Auto-dismisses after 1500ms; tap-to-dismiss also supported.",
+    "sourceLocation": {
+      "file": "lib/breakdex/motion.rb",
+      "lineStart": 105
+    },
+    "springs": {
+      "particlePhysics": {
+        "damping": 8,
+        "mass": 1,
+        "stiffness": 120
+      }
+    },
+    "states": {
+      "autoDismiss": {
+        "afterMs": 1500
+      },
+      "particleConfig": {
+        "colors": [
+          "state_new",
+          "state_learning",
+          "state_mastery",
+          "action_good",
+          "primary"
+        ],
+        "count": 28,
+        "shapes": [
+          "circle",
+          "rectangle"
+        ]
+      },
+      "tapDismiss": {
+        "enabled": true
+      }
+    },
+    "writes": []
+  },
+  {
+    "answers": {
+      "Which curve for a page transition?": "productive (easeInOutCubic) — symmetric acceleration feels purposeful",
+      "Which curve for a success animation?": "expressive (easeOutBack) — slight overshoot conveys energy and delight",
+      "Which spring for a card flip?": "bouncy (mass:1, stiffness:150, damping:10) — low damping lets it ring"
+    },
+    "cluster": "Motion",
+    "configuredBy": [
+      "theme_setting_provider"
+    ],
+    "controlledBy": [
+      "theme_setting_provider"
+    ],
+    "curves": {
+      "entrance": "easeOut",
+      "expressive": "easeOutBack",
+      "productive": "easeInOutCubic"
+    },
+    "failureModes": [],
+    "kind": "animation",
+    "name": "Breakdex::Motion::MotionCurves",
+    "owns": [],
+    "purpose": "Named easing curves and physics springs — semantic motion vocabulary",
+    "reads": [],
+    "rendersWith": [
+      "every_screen"
+    ],
+    "respects": [
+      "prefers_reduced_motion",
+      "disable_animations"
+    ],
+    "safeChangeNotes": [],
+    "semantics": "Three easing curves encode intent: productive for functional transitions, expressive for feedback and delight, entrance for elements appearing. Two springs handle physics-based motion: gentle for layout shifts, bouncy for playful entrances.",
+    "sourceLocation": {
+      "file": "lib/breakdex/motion.rb",
+      "lineStart": 66
+    },
+    "springs": {
+      "bouncy": {
+        "damping": 10,
+        "mass": 1,
+        "stiffness": 150
+      },
+      "gentle": {
+        "damping": 15,
+        "mass": 1,
+        "stiffness": 200
+      }
+    },
+    "states": {
+      "reducedMotion": {
+        "curvesBecome": "linear",
+        "springsDisabled": true
+      }
+    },
+    "writes": []
+  },
+  {
+    "answers": {
+      "How fast should a micro-interaction feel?": "fast01",
+      "What is the default transition duration?": "moderate01",
+      "When should I use slow01?": "Page-level transitions and onboarding sequences where the user needs time to track the change"
+    },
+    "cluster": "Motion",
+    "configuredBy": [
+      "theme_setting_provider"
+    ],
+    "controlledBy": [
+      "theme_setting_provider"
+    ],
+    "durations": {
+      "fast01": 70,
+      "fast02": 110,
+      "moderate01": 150,
+      "moderate02": 240,
+      "slow01": 400
+    },
+    "failureModes": [],
+    "kind": "animation",
+    "name": "Breakdex::Motion::MotionTiming",
+    "owns": [],
+    "purpose": "Named duration palette — IBM Carbon-inspired timing scale for consistent animation pacing",
+    "reads": [],
+    "rendersWith": [
+      "every_screen"
+    ],
+    "respects": [
+      "prefers_reduced_motion",
+      "disable_animations"
+    ],
+    "safeChangeNotes": [],
+    "semantics": "Provides five named durations from 70ms (micro-interactions) to 400ms (deliberate transitions). Every animation in the app references these tokens rather than hard-coding milliseconds, ensuring a unified rhythm.",
+    "sourceLocation": {
+      "file": "lib/breakdex/motion.rb",
+      "lineStart": 28
+    },
+    "states": {
+      "powerSaveMode": {
+        "forEverything": true,
+        "prefer": "fast01"
+      },
+      "reducedMotion": {
+        "durationsBecome": 0
+      }
+    },
+    "writes": []
+  },
+  {
+    "answers": {
+      "Are page transitions platform-specific?": "Yes — fade on Android, Cupertino slide on iOS and macOS",
+      "How fast is the segmented control transition?": "150ms with the productive curve (easeInOutCubic)",
+      "What blur values does the bottom nav use?": "BackdropFilter with sigmaX:20 and sigmaY:20 over surface at 0.85 opacity"
+    },
+    "cluster": "Motion",
+    "configuredBy": [
+      "go_router",
+      "theme_setting_provider"
+    ],
+    "controlledBy": [
+      "go_router",
+      "theme_setting_provider"
+    ],
+    "curves": {
+      "segmentSwitch": "easeInOutCubic"
+    },
+    "durations": {
+      "segmentSwitch": 150
+    },
+    "failureModes": [],
+    "kind": "animation",
+    "name": "Breakdex::Motion::NavigationMotion",
+    "owns": [],
+    "purpose": "Platform-aware navigation transitions — bottom bar, segments, and page changes",
+    "reads": [],
+    "rendersWith": [
+      "move_list_screen",
+      "combo_detail_screen",
+      "flashcard_review_screen",
+      "flow_screen",
+      "stats_screen",
+      "settings_screen",
+      "lab_screen"
+    ],
+    "respects": [
+      "prefers_reduced_motion",
+      "disable_animations"
+    ],
+    "safeChangeNotes": [],
+    "semantics": "Three layers of navigation motion: (1) bottom nav bar uses BackdropFilter blur at sigma 20x20 over surface at 0.85 opacity, (2) segmented control switches with 150ms productive curve, (3) page transitions use fade on Android and Cupertino slide on iOS/macOS. All transitions are platform-aware to feel native.",
+    "sourceLocation": {
+      "file": "lib/breakdex/motion.rb",
+      "lineStart": 237
+    },
+    "states": {
+      "bottomNav": {
+        "backdropFilter": {
+          "sigmaX": 20,
+          "sigmaY": 20
+        },
+        "surfaceOpacity": 0.85
+      },
+      "pageTransitionAndroid": {
+        "style": "fade"
+      },
+      "pageTransitionIos": {
+        "style": "cupertino_slide"
+      },
+      "pageTransitionMacos": {
+        "style": "cupertino_slide"
+      }
+    },
+    "writes": []
+  },
+  {
+    "answers": {
+      "Does it trigger haptics?": "Yes — HapticFeedback.lightImpact() fires on tap-down",
+      "How do forward and reverse differ?": "Forward is 150ms easeInQuad (snappy engagement), reverse is 240ms easeOutBack (satisfying bounce-back)",
+      "What is the press-down scale factor?": "0.98 (configurable via scaleEnd parameter)"
+    },
+    "cluster": "Motion",
+    "configuredBy": [
+      "theme_setting_provider"
+    ],
+    "controlledBy": [
+      "theme_setting_provider"
+    ],
+    "curves": {
+      "forward": "easeInQuad",
+      "reverse": "easeOutBack"
+    },
+    "durations": {
+      "forward": 150,
+      "reverse": 240
+    },
+    "failureModes": [],
+    "kind": "animation",
+    "name": "Breakdex::Motion::PressableFeedback",
+    "owns": [],
+    "purpose": "Tactile scale-down feedback with haptic response on tappable elements",
+    "reads": [],
+    "rendersWith": [
+      "move_list_screen",
+      "combo_detail_screen",
+      "flashcard_review_screen",
+      "flow_screen",
+      "stats_screen"
+    ],
+    "respects": [
+      "prefers_reduced_motion",
+      "disable_animations"
+    ],
+    "safeChangeNotes": [],
+    "semantics": "Provides physical press feedback: element scales from 1.0 to 0.98 on tap-down with easeInQuad (150ms), then springs back with easeOutBack (240ms). Haptic lightImpact fires on tap-down. The scaleEnd is configurable per-widget. Disabled when MediaQuery.disableAnimations is true.",
+    "sourceLocation": {
+      "file": "lib/breakdex/motion.rb",
+      "lineStart": 157
+    },
+    "states": {
+      "haptic": {
+        "feedback": "HapticFeedback.lightImpact()",
+        "trigger": "tap_down"
+      },
+      "idle": {
+        "scale": 1
+      },
+      "pressed": {
+        "scale": 0.98
+      }
+    },
+    "writes": []
+  },
+  {
+    "answers": {
+      "How long does the burst last?": "600ms total duration",
+      "How many particles does the streak burst use?": "12 particles with custom angle and speed generation",
+      "What triggers the burst?": "Integer change detection — fires when streak value crosses a milestone"
+    },
+    "cluster": "Motion",
+    "configuredBy": [
+      "review_session_provider"
+    ],
+    "controlledBy": [
+      "review_session_provider"
+    ],
+    "durations": {
+      "total": 600
+    },
+    "failureModes": [],
+    "kind": "animation",
+    "name": "Breakdex::Motion::StreakBurst",
+    "owns": [],
+    "purpose": "Radial particle burst celebrating streak milestones",
+    "reads": [],
+    "rendersWith": [
+      "flashcard_review_screen",
+      "stats_screen"
+    ],
+    "respects": [
+      "prefers_reduced_motion",
+      "disable_animations"
+    ],
+    "safeChangeNotes": [],
+    "semantics": "Fires when an integer streak value crosses a milestone threshold. 12 particles radiate outward with custom angle and speed generation, fading as they travel. Triggered by integer change detection, not explicit user action.",
+    "sourceLocation": {
+      "file": "lib/breakdex/motion.rb",
+      "lineStart": 198
+    },
+    "states": {
+      "particleConfig": {
+        "angleGeneration": "custom",
+        "count": 12,
+        "speedGeneration": "custom"
+      },
+      "trigger": {
+        "on": "integer_change",
+        "source": "streak_milestone"
+      }
+    },
+    "writes": []
+  },
+  {
+    "cluster": "NativeBridge",
+    "controlledBy": [],
+    "failureModes": [],
+    "file": "ios/Runner/AppPathsPlugin.swift",
+    "kind": "plugin",
+    "language": "swift",
+    "name": "Breakdex::NativeBridge::AppPaths",
+    "owns": [],
+    "platform": "ios",
+    "purpose": "Platform-specific path resolution",
+    "reads": [],
+    "safeChangeNotes": [],
+    "sourceLocation": {
+      "file": "lib/breakdex/architecture.rb",
+      "lineStart": 457
+    },
+    "touches": [
+      "app_storage_paths_service"
+    ],
+    "writes": []
+  },
+  {
+    "cluster": "NativeBridge",
+    "controlledBy": [],
+    "dependsOn": [
+      "icloud_drive"
+    ],
+    "failureModes": [],
+    "file": "ios/Runner/iCloudSyncPlugin.swift",
+    "kind": "plugin",
+    "language": "swift",
+    "name": "Breakdex::NativeBridge::ICloudSync",
+    "owns": [],
+    "platform": "ios",
+    "purpose": "iCloud Drive document sync",
+    "reads": [],
+    "safeChangeNotes": [],
+    "sourceLocation": {
+      "file": "lib/breakdex/architecture.rb",
+      "lineStart": 428
+    },
+    "touches": [
+      "icloud_setup_service"
+    ],
+    "writes": []
+  },
+  {
+    "cluster": "NativeBridge",
+    "controlledBy": [],
+    "dependsOn": [
+      "scenekit"
+    ],
+    "failureModes": [],
+    "file": "ios/Runner/SceneKit3DPlugin.swift",
+    "kind": "plugin",
+    "language": "swift",
+    "name": "Breakdex::NativeBridge::SceneKit3D",
+    "owns": [],
+    "platform": "ios",
+    "purpose": "3D pose visualization via SceneKit",
+    "reads": [],
+    "safeChangeNotes": [],
+    "sourceLocation": {
+      "file": "lib/breakdex/architecture.rb",
+      "lineStart": 447
+    },
+    "status": [
+      "experimental"
+    ],
+    "touches": [
+      "scene_3d_view_widget"
+    ],
+    "writes": []
+  },
+  {
+    "cluster": "NativeBridge",
+    "controlledBy": [],
+    "dependsOn": [
+      "photos_framework"
+    ],
+    "failureModes": [],
+    "file": "ios/Runner/VideoAlbumPlugin.swift",
+    "kind": "plugin",
+    "language": "swift",
+    "name": "Breakdex::NativeBridge::VideoAlbum",
+    "owns": [],
+    "platform": "ios",
+    "purpose": "Managed Photos.app album lifecycle",
+    "reads": [],
+    "safeChangeNotes": [],
+    "sourceLocation": {
+      "file": "lib/breakdex/architecture.rb",
+      "lineStart": 410
+    },
+    "touches": [
+      "managed_album_reconciliation_service"
+    ],
+    "writes": []
+  },
+  {
+    "cluster": "NativeBridge",
+    "controlledBy": [],
+    "dependsOn": [
+      "av_asset_export_session"
+    ],
+    "failureModes": [],
+    "file": "ios/Runner/VideoExportPlugin.swift",
+    "kind": "plugin",
+    "language": "swift",
+    "name": "Breakdex::NativeBridge::VideoExport",
+    "owns": [],
+    "platform": "ios",
+    "purpose": "AVFoundation video encoding and export",
+    "reads": [],
+    "safeChangeNotes": [],
+    "sourceLocation": {
+      "file": "lib/breakdex/architecture.rb",
+      "lineStart": 419
+    },
+    "touches": [
+      "video_editor_screen",
+      "share_sheet"
+    ],
+    "writes": []
+  },
+  {
+    "cluster": "NativeBridge",
+    "controlledBy": [],
+    "dependsOn": [
+      "av_foundation",
+      "ph_picker"
+    ],
+    "failureModes": [],
+    "file": "ios/Runner/NativeVideoImportPlugin.swift",
+    "kind": "plugin",
+    "language": "swift",
+    "name": "Breakdex::NativeBridge::VideoImport",
+    "owns": [],
+    "platform": "ios",
+    "purpose": "AVFoundation video capture and PHPicker import",
+    "reads": [],
+    "safeChangeNotes": [],
+    "sourceLocation": {
+      "file": "lib/breakdex/architecture.rb",
+      "lineStart": 401
+    },
+    "touches": [
+      "video_service",
+      "add_move_flow"
+    ],
+    "writes": []
+  },
+  {
+    "cluster": "NativeBridge",
+    "controlledBy": [],
+    "dependsOn": [
+      "vision_framework"
+    ],
+    "failureModes": [],
+    "file": "ios/Runner/VisionMLPlugin.swift",
+    "kind": "plugin",
+    "language": "swift",
+    "name": "Breakdex::NativeBridge::VisionML",
+    "owns": [],
+    "platform": "ios",
+    "purpose": "Pose detection via Vision framework",
+    "reads": [],
+    "safeChangeNotes": [],
+    "sourceLocation": {
+      "file": "lib/breakdex/architecture.rb",
+      "lineStart": 437
+    },
+    "status": [
+      "experimental"
+    ],
+    "touches": [
+      "move_analysis_screen"
+    ],
+    "writes": []
+  },
+  {
+    "answers": {
+      "how do I review a move?": "Navigate to /drill, watch the video, rate: again (forgot), hard (struggled), good (remembered), easy (effortless). FSRS updates the card.",
+      "what triggers the celebration?": "Graduation — when fsrsPostState is 2 (Review) and fsrsPreState was not 2. The move just entered long-term memory. Confetti burst + title for 1.5 seconds."
+    },
+    "breaksIf": [
+      "fsrs_scheduler_breaks",
+      "reviewable_item_polymorphism_changes",
+      "category_filter_logic_changes"
+    ],
+    "cluster": "ReviewEngine",
+    "configuredBy": [
+      "review_card_display_settings_provider"
+    ],
+    "controlledBy": [
+      "review_card_display_settings_provider"
+    ],
+    "dependsOn": [
+      "FsrsScheduler",
+      "Arsenal_MoveLibrary",
+      "video_service"
+    ],
+    "failureModes": [
+      "FSRS calculation error → wrong due dates propagate to all future reviews"
+    ],
+    "kind": "feature",
+    "name": "Breakdex::ReviewEngine::FlashcardReview",
+    "owns": [
+      "reviews_table",
+      "fsrs_cards_table"
+    ],
+    "purpose": "Interactive flashcard session with video playback and FSRS rating",
+    "reads": [
+      "moves_table",
+      "combos_table",
+      "fsrs_cards_table"
+    ],
+    "readsFrom": [
+      "moves_table",
+      "combos_table",
+      "fsrs_cards_table"
+    ],
+    "rendersWith": [
+      "flashcard_review_screen",
+      "video_player_widget",
+      "celebration_overlay",
+      "state_pill"
+    ],
+    "routes": [
+      "/drill"
+    ],
+    "safeChangeNotes": [
+      "Celebration overlay is cosmetic — no data path"
+    ],
+    "semantics": "The core practice loop — shows a move, plays its video, you rate how well you remember it (again/hard/good/easy). FSRS updates the scheduling. Celebration overlay fires on graduation (Learning → Mastery).",
+    "sourceLocation": {
+      "file": "lib/breakdex/architecture.rb",
+      "lineStart": 192
+    },
+    "states": {
+      "graduation": {
+        "duration": "1500ms",
+        "particles": 28,
+        "shows": "celebration_overlay"
+      },
+      "noDueCards": {
+        "message": "No moves due for review",
+        "shows": "empty_drill"
+      },
+      "noVideo": {
+        "allows": [
+          "rating"
+        ],
+        "message": "Review card shows move name only, no playback controls",
+        "shows": "category_color_card"
+      }
+    },
+    "validatedBy": [
+      "maestro_review_full_cycle"
+    ],
+    "writes": [
+      "reviews_table",
+      "fsrs_cards_table"
+    ],
+    "writesTo": [
+      "reviews_table",
+      "fsrs_cards_table"
+    ]
+  },
+  {
+    "answers": {
+      "how does the FSRS algorithm work?": "Models retrievability R(t) = (1 + t/(9*S))^-1 where S is stability. After each review, stability and difficulty are updated based on the rating.",
+      "what happens when I rate a move 'again'?": "Card lapses — fsrsState moves to Relearning(3), lapses incremented, stability recalculated with shorter interval, due date set to learning step (10min)",
+      "when is this move due for review?": "FsrsCardsDao.getDueCards() returns cards where due <= now, sorted by due ASC"
+    },
+    "breaksIf": [
+      "fsrs_library_upgrade_changes_algorithm",
+      "fsrs_cards_schema_changes",
+      "entity_type_polymorphism_breaks"
+    ],
+    "cluster": "ReviewEngine",
+    "configuredBy": [
+      "review_session_provider",
+      "filtered_review_moves_provider"
+    ],
+    "controlledBy": [
+      "review_session_provider",
+      "filtered_review_moves_provider"
+    ],
+    "dependsOn": [
+      "fsrs_library"
+    ],
+    "failureModes": [
+      "Algorithm version mismatch corrupts scheduling — wrong due dates for all cards"
+    ],
+    "invariants": [
+      {
+        "enforcedBy": "fsrs_config_constant",
+        "rule": "desiredRetention is 0.85 — tuned for motor skills (slower decay than vocabulary)"
+      },
+      {
+        "enforcedBy": "fsrs_cards_table_composite_pk",
+        "rule": "Polymorphic: entityId + entityType serves both moves and combos"
+      }
+    ],
+    "kind": "service",
+    "name": "Breakdex::ReviewEngine::FsrsScheduler",
+    "owns": [
+      "fsrs_cards_table",
+      "reviews_table"
+    ],
+    "purpose": "FSRS 2.0 spaced-repetition scheduling algorithm",
+    "reads": [
+      "fsrs_cards_table"
+    ],
+    "readsFrom": [
+      "fsrs_cards_table"
+    ],
+    "safeChangeNotes": [
+      "Internal algorithm parameters are encapsulated in fsrs_service.dart"
+    ],
+    "semantics": "The learning algorithm — models human forgetting curves with stability and difficulty parameters. Desired retention 0.85 (motor skills). State machine: New(0) → Learning(1) → Review(2) → Relearning(3). Ratings: again, hard, good, easy. Polymorphic: serves moves AND combos.",
+    "sourceLocation": {
+      "file": "lib/breakdex/architecture.rb",
+      "lineStart": 150
+    },
+    "states": {
+      "noDueCards": {
+        "message": "No moves due for review — check back later or add more moves",
+        "shows": "empty_drill_screen"
+      }
+    },
+    "writes": [
+      "fsrs_cards_table",
+      "reviews_table"
+    ],
+    "writesTo": [
+      "fsrs_cards_table",
+      "reviews_table"
+    ]
+  },
+  {
+    "answers": {
+      "How does authentication work?": "AuthScreen at /auth — Clerk/Supabase sign-in; cached credentials work offline",
+      "Is auth required to use the app?": "No — auth is only needed for cloud sync features; local-only mode works without it"
+    },
+    "cluster": "Modals",
+    "controlledBy": [],
+    "dependsOn": [
+      "Clerk_Supabase_auth"
+    ],
+    "failureModes": [],
+    "kind": "screen",
+    "modal": true,
+    "name": "Breakdex::Screens::Modals::AuthScreen",
+    "owns": [],
+    "purpose": "Authentication flow — Clerk/Supabase sign-in for cloud sync",
+    "reads": [],
+    "routes": [
+      "/auth"
+    ],
+    "safeChangeNotes": [],
+    "semantics": "Modal auth screen for signing in via Clerk or Supabase. Required for cloud sync features. When offline, cached credentials allow skipping re-authentication.",
+    "sourceLocation": {
+      "file": "lib/breakdex/screens.rb",
+      "lineStart": 275
+    },
+    "states": {
+      "offline": {
+        "message": "Cached credentials, no re-auth needed"
+      }
+    },
+    "writes": []
+  },
+  {
+    "answers": {
+      "Is battle mode complete?": "No — status is :wip; basic flow exists but scoring and history are incomplete",
+      "What is battle mode?": "A competitive practice mode with round-based random move challenges and self-scoring"
+    },
+    "cluster": "Modals",
+    "controlledBy": [],
+    "failureModes": [],
+    "interactions": [
+      "start_battle",
+      "rate_move",
+      "end_battle"
+    ],
+    "kind": "screen",
+    "modal": true,
+    "name": "Breakdex::Screens::Modals::BattleScreen",
+    "owns": [
+      "battle_results_table"
+    ],
+    "purpose": "Competitive practice mode — round-based scoring of random moves",
+    "reads": [
+      "moves_table"
+    ],
+    "readsFrom": [
+      "moves_table"
+    ],
+    "routes": [
+      "/battle"
+    ],
+    "safeChangeNotes": [],
+    "semantics": "Experimental battle mode where users are presented random moves and rate their execution. Results are stored in battle_results_table for session review.",
+    "sourceLocation": {
+      "file": "lib/breakdex/screens.rb",
+      "lineStart": 216
+    },
+    "status": [
+      "wip"
+    ],
+    "writes": [
+      "battle_results_table"
+    ],
+    "writesTo": [
+      "battle_results_table"
+    ]
+  },
+  {
+    "answers": {
+      "How are moves ordered in a combo?": "Moves are stored in combo_moves_table with a sort_order column; reorderable via drag",
+      "Where do I see a combo's details?": "ComboDetailScreen at /moves/combo/:id — a modal over the move list"
+    },
+    "cluster": "Modals",
+    "controlledBy": [],
+    "failureModes": [],
+    "interactions": [
+      "play_video",
+      "edit_name",
+      "reorder_moves",
+      "add_move",
+      "remove_move"
+    ],
+    "kind": "screen",
+    "modal": true,
+    "name": "Breakdex::Screens::Modals::ComboDetailScreen",
+    "owns": [],
+    "purpose": "Combo inspector — ordered move sequence with video playback and reordering",
+    "reads": [
+      "combos_table",
+      "combo_moves_table",
+      "moves_table"
+    ],
+    "readsFrom": [
+      "combos_table",
+      "combo_moves_table",
+      "moves_table"
+    ],
+    "routes": [
+      "/moves/combo/:id"
+    ],
+    "safeChangeNotes": [],
+    "semantics": "Full-screen detail view for one combo. Shows the ordered list of constituent moves with video playback and allows reordering, adding, or removing moves.",
+    "sourceLocation": {
+      "file": "lib/breakdex/screens.rb",
+      "lineStart": 178
+    },
+    "writes": []
+  },
+  {
+    "answers": {
+      "Can I edit an existing combo?": "Yes — same screen at /edit-combo/:id pre-populated with the existing combo data",
+      "How do I create a combo?": "CreateComboScreen at /create-combo — name it, add moves, drag to reorder, save"
+    },
+    "cluster": "Modals",
+    "controlledBy": [],
+    "failureModes": [],
+    "interactions": [
+      "name_combo",
+      "add_moves",
+      "reorder",
+      "save"
+    ],
+    "kind": "screen",
+    "modal": true,
+    "name": "Breakdex::Screens::Modals::CreateComboScreen",
+    "owns": [
+      "combos_table",
+      "combo_moves_table"
+    ],
+    "purpose": "Combo builder — name, select moves, set order, save",
+    "reads": [
+      "moves_table"
+    ],
+    "readsFrom": [
+      "moves_table"
+    ],
+    "routes": [
+      "/create-combo",
+      "/edit-combo/:id"
+    ],
+    "safeChangeNotes": [],
+    "semantics": "Modal form for creating or editing a combo. Reads available moves from moves_table, writes the combo and its ordered move list to combos_table and combo_moves_table.",
+    "sourceLocation": {
+      "file": "lib/breakdex/screens.rb",
+      "lineStart": 197
+    },
+    "writes": [
+      "combos_table",
+      "combo_moves_table"
+    ],
+    "writesTo": [
+      "combos_table",
+      "combo_moves_table"
+    ]
+  },
+  {
+    "answers": {
+      "How do I free up storage?": "FreeSpaceScreen at /settings/free-space — delete local copies of cloud-synced videos",
+      "Is it safe to delete local copies?": "Yes if cloud sync is configured — assets can be re-downloaded from the cloud provider"
+    },
+    "cluster": "Modals",
+    "controlledBy": [],
+    "failureModes": [],
+    "interactions": [
+      "delete_local_copies",
+      "view_storage"
+    ],
+    "kind": "screen",
+    "modal": true,
+    "name": "Breakdex::Screens::Modals::FreeSpaceScreen",
+    "owns": [],
+    "purpose": "Storage management — delete local video copies to reclaim device space",
+    "reads": [
+      "asset_manifest_table",
+      "asset_copies_table"
+    ],
+    "readsFrom": [
+      "asset_manifest_table",
+      "asset_copies_table"
+    ],
+    "routes": [
+      "/settings/free-space"
+    ],
+    "safeChangeNotes": [],
+    "semantics": "Utility screen showing how much local storage is consumed by video assets. Users can selectively delete local copies of cloud-backed assets to free space.",
+    "sourceLocation": {
+      "file": "lib/breakdex/screens.rb",
+      "lineStart": 349
+    },
+    "writes": []
+  },
+  {
+    "answers": {
+      "Is move analysis production-ready?": "No — status is :experimental; depends on VisionML plugin which is also experimental",
+      "What is move analysis?": "Experimental pose detection overlay using Vision framework on move videos"
+    },
+    "cluster": "Modals",
+    "controlledBy": [],
+    "dependsOn": [
+      "NativeBridge_VisionML"
+    ],
+    "failureModes": [],
+    "interactions": [
+      "pose_detection",
+      "overlay_view"
+    ],
+    "kind": "screen",
+    "modal": true,
+    "name": "Breakdex::Screens::Modals::MoveAnalysisScreen",
+    "owns": [],
+    "purpose": "AI-powered pose detection overlay on move videos",
+    "reads": [],
+    "routes": [
+      "/move-analysis"
+    ],
+    "safeChangeNotes": [],
+    "semantics": "Experimental screen using the Vision framework via NativeBridge::VisionML to detect body poses in move videos and overlay skeletal visualization.",
+    "sourceLocation": {
+      "file": "lib/breakdex/screens.rb",
+      "lineStart": 255
+    },
+    "status": [
+      "experimental"
+    ],
+    "writes": []
+  },
+  {
+    "answers": {
+      "Can I edit a move from its detail screen?": "Yes — name, category, and notes are all editable inline",
+      "Where do I see a single move's details?": "MoveDetailScreen at /moves/move/:id — a modal over the move list"
+    },
+    "cluster": "Modals",
+    "controlledBy": [],
+    "failureModes": [],
+    "interactions": [
+      "play_video",
+      "edit_name",
+      "edit_category",
+      "edit_notes",
+      "archive",
+      "delete"
+    ],
+    "kind": "screen",
+    "modal": true,
+    "name": "Breakdex::Screens::Modals::MoveDetailScreen",
+    "owns": [],
+    "purpose": "Single move inspector — video playback, metadata editing, FSRS card state, review history",
+    "reads": [
+      "moves_table",
+      "fsrs_cards_table",
+      "reviews_table"
+    ],
+    "readsFrom": [
+      "moves_table",
+      "fsrs_cards_table",
+      "reviews_table"
+    ],
+    "routes": [
+      "/moves/move/:id"
+    ],
+    "safeChangeNotes": [],
+    "semantics": "Full-screen detail view for one move. Shows video player, editable name/category/notes, current FSRS scheduling state, and review history timeline. Supports archive and delete.",
+    "sourceLocation": {
+      "file": "lib/breakdex/screens.rb",
+      "lineStart": 159
+    },
+    "writes": []
+  },
+  {
+    "answers": {
+      "Can I recover a deleted move?": "Yes — :restore returns it to the active library; :permanent_delete is irreversible",
+      "Where do deleted moves go?": "RecentlyDeletedScreen at /settings/recently-deleted — archived moves live here"
+    },
+    "cluster": "Modals",
+    "controlledBy": [],
+    "failureModes": [],
+    "interactions": [
+      "restore",
+      "permanent_delete"
+    ],
+    "kind": "screen",
+    "modal": true,
+    "name": "Breakdex::Screens::Modals::RecentlyDeletedScreen",
+    "owns": [
+      "moves_table"
+    ],
+    "purpose": "Soft-delete recovery — restore or permanently delete archived moves",
+    "reads": [
+      "moves_table"
+    ],
+    "readsFrom": [
+      "moves_table"
+    ],
+    "routes": [
+      "/settings/recently-deleted"
+    ],
+    "safeChangeNotes": [],
+    "semantics": "Shows moves that have been archived (soft-deleted). Users can restore them back to the active library or permanently delete them. Permanent deletion is irreversible.",
+    "sourceLocation": {
+      "file": "lib/breakdex/screens.rb",
+      "lineStart": 367
+    },
+    "states": {
+      "emptyTrash": {
+        "message": "No recently deleted moves"
+      }
+    },
+    "writes": [
+      "moves_table"
+    ],
+    "writesTo": [
+      "moves_table"
+    ]
+  },
+  {
+    "answers": {
+      "What can I configure in settings?": "Theme (light/dark), font, accent color, sync providers, and custom move categories",
+      "Where are app settings?": "SettingsScreen at /settings — modal accessible from the app bar"
+    },
+    "cluster": "Modals",
+    "configuredBy": [
+      "shared_preferences"
+    ],
+    "controlledBy": [
+      "shared_preferences"
+    ],
+    "failureModes": [],
+    "interactions": [
+      "theme",
+      "font",
+      "accent_color",
+      "sync",
+      "categories"
+    ],
+    "kind": "screen",
+    "modal": true,
+    "name": "Breakdex::Screens::Modals::SettingsScreen",
+    "owns": [],
+    "purpose": "App configuration — theme, font, accent color, sync providers, category management",
+    "reads": [],
+    "routes": [
+      "/settings"
+    ],
+    "safeChangeNotes": [],
+    "semantics": "Central settings hub accessed from the app bar. Configures visual preferences (theme, font, accent color), sync provider setup, and custom category management. All values persisted via SharedPreferences.",
+    "sourceLocation": {
+      "file": "lib/breakdex/screens.rb",
+      "lineStart": 293
+    },
+    "writes": []
+  },
+  {
+    "answers": {
+      "Can I use multiple sync providers?": "Yes — providers are independently configurable in sync_providers_table",
+      "How do I set up cloud sync?": "SyncProvidersScreen at /settings/sync-providers — toggle iCloud or Google Drive"
+    },
+    "cluster": "Modals",
+    "controlledBy": [],
+    "failureModes": [],
+    "interactions": [
+      "enable_icloud",
+      "enable_gdrive",
+      "configure_provider"
+    ],
+    "kind": "screen",
+    "modal": true,
+    "name": "Breakdex::Screens::Modals::SyncProvidersScreen",
+    "owns": [
+      "sync_providers_table"
+    ],
+    "purpose": "Cloud sync provider configuration — enable/disable iCloud, Google Drive",
+    "reads": [
+      "sync_providers_table"
+    ],
+    "readsFrom": [
+      "sync_providers_table"
+    ],
+    "routes": [
+      "/settings/sync-providers"
+    ],
+    "safeChangeNotes": [],
+    "semantics": "Sub-settings screen for managing cloud sync backends. Users can enable or disable individual providers and configure provider-specific options.",
+    "sourceLocation": {
+      "file": "lib/breakdex/screens.rb",
+      "lineStart": 312
+    },
+    "writes": [
+      "sync_providers_table"
+    ],
+    "writesTo": [
+      "sync_providers_table"
+    ]
+  },
+  {
+    "answers": {
+      "How do I check sync status?": "SyncStatusScreen at /settings/sync-status — shows all operations and their state",
+      "What if a sync operation fails?": "Failed operations appear in the list with a retry button to re-attempt"
+    },
+    "cluster": "Modals",
+    "controlledBy": [],
+    "failureModes": [],
+    "interactions": [
+      "view_operations",
+      "retry_failed"
+    ],
+    "kind": "screen",
+    "modal": true,
+    "name": "Breakdex::Screens::Modals::SyncStatusScreen",
+    "owns": [],
+    "purpose": "Sync operation monitor — view in-flight and failed sync operations with retry",
+    "reads": [
+      "sync_operations_table",
+      "asset_copies_table"
+    ],
+    "readsFrom": [
+      "sync_operations_table",
+      "asset_copies_table"
+    ],
+    "routes": [
+      "/settings/sync-status"
+    ],
+    "safeChangeNotes": [],
+    "semantics": "Read-mostly dashboard showing current sync operations, their status, and asset copy state. Failed operations can be retried from this screen.",
+    "sourceLocation": {
+      "file": "lib/breakdex/screens.rb",
+      "lineStart": 331
+    },
+    "writes": []
+  },
+  {
+    "answers": {
+      "How do I trim a video?": "VideoEditorScreen at /video-editor — trim handles on the timeline, then export or share",
+      "What native code powers the video editor?": "NativeBridge::VideoExport plugin using AVAssetExportSession on iOS"
+    },
+    "cluster": "Modals",
+    "controlledBy": [],
+    "dependsOn": [
+      "NativeBridge_VideoExport"
+    ],
+    "failureModes": [],
+    "interactions": [
+      "trim",
+      "export",
+      "share"
+    ],
+    "kind": "screen",
+    "modal": true,
+    "name": "Breakdex::Screens::Modals::VideoEditorScreen",
+    "owns": [],
+    "purpose": "Video trimming and export with share sheet integration",
+    "reads": [],
+    "routes": [
+      "/video-editor"
+    ],
+    "safeChangeNotes": [],
+    "semantics": "Native-bridged video editor using AVFoundation export. Users can trim clips and export or share them. Depends on the iOS VideoExport plugin.",
+    "sourceLocation": {
+      "file": "lib/breakdex/screens.rb",
+      "lineStart": 237
+    },
+    "writes": []
+  },
+  {
+    "answers": {
+      "How does the review session work?": "Cards presented one-at-a-time; user rates again/hard/good/easy to drive FSRS scheduling",
+      "What happens when there are no due cards?": "Empty state: 'No moves due for review' — no action available until cards become due",
+      "What if a move has no video?": "Falls back to category_color_card — shows move name on a colored background"
+    },
+    "cluster": "Tabs",
+    "configuredBy": [
+      "review_card_display_settings_provider"
+    ],
+    "controlledBy": [
+      "review_card_display_settings_provider"
+    ],
+    "dependsOn": [
+      "FsrsScheduler",
+      "MoveLibrary",
+      "VideoService"
+    ],
+    "emptyState": "No moves due for review",
+    "failureModes": [],
+    "interactions": [
+      "rate_again",
+      "rate_hard",
+      "rate_good",
+      "rate_easy",
+      "play_video",
+      "loop_video",
+      "change_speed"
+    ],
+    "kind": "screen",
+    "modal": false,
+    "name": "Breakdex::Screens::Tabs::FlashcardReviewScreen",
+    "owns": [
+      "reviews_table",
+      "fsrs_cards_table"
+    ],
+    "purpose": "Interactive spaced-repetition review session with video playback and FSRS rating buttons",
+    "reads": [
+      "moves_table",
+      "combos_table",
+      "fsrs_cards_table"
+    ],
+    "readsFrom": [
+      "moves_table",
+      "combos_table",
+      "fsrs_cards_table"
+    ],
+    "routes": [
+      "/drill"
+    ],
+    "safeChangeNotes": [],
+    "semantics": "The core practice loop. Presents due cards one at a time with video playback. User rates recall quality (again/hard/good/easy) to update FSRS scheduling. Cards without video show a category-colored card with the move name.",
+    "sourceLocation": {
+      "file": "lib/breakdex/screens.rb",
+      "lineStart": 55
+    },
+    "states": {
+      "noVideo": {
+        "message": "Review card shows move name only, no playback",
+        "shows": "category_color_card"
+      }
+    },
+    "tab": "drill",
+    "writes": [
+      "reviews_table",
+      "fsrs_cards_table"
+    ],
+    "writesTo": [
+      "reviews_table",
+      "fsrs_cards_table"
+    ]
+  },
+  {
+    "answers": {
+      "What are aura link weights?": "Three affinity levels: natural (easy transition), possible (moderate), stretch (difficult)",
+      "What interactions does the flow screen support?": "select_node, create_link, multi_select, category_cluster, and inspector panel",
+      "What is the flow graph?": "A directed graph of move transitions — nodes are moves, edges are aura links with affinity weights"
+    },
+    "cluster": "Tabs",
+    "controlledBy": [],
+    "dependsOn": [
+      "AuraNetwork"
+    ],
+    "failureModes": [],
+    "interactions": [
+      "select_node",
+      "create_link",
+      "multi_select",
+      "category_cluster",
+      "inspector"
+    ],
+    "kind": "screen",
+    "modal": false,
+    "name": "Breakdex::Screens::Tabs::FlowScreen",
+    "owns": [
+      "aura_links_table"
+    ],
+    "purpose": "Interactive move transition graph — directed aura network with affinity weights",
+    "reads": [
+      "aura_links_table",
+      "moves_table",
+      "aura_presets_table"
+    ],
+    "readsFrom": [
+      "aura_links_table",
+      "moves_table",
+      "aura_presets_table"
+    ],
+    "routes": [
+      "/flow",
+      "/flow/move/:id",
+      "/flow/inspector"
+    ],
+    "safeChangeNotes": [],
+    "semantics": "Visual graph of how moves connect to each other via transitions. Nodes are moves, edges are aura links with affinity weights (natural/possible/stretch). Supports multi-select, category clustering, and an inspector panel for edge details.",
+    "sourceLocation": {
+      "file": "lib/breakdex/screens.rb",
+      "lineStart": 128
+    },
+    "status": [
+      "partially_wip"
+    ],
+    "tab": "flow",
+    "writes": [
+      "aura_links_table"
+    ],
+    "writesTo": [
+      "aura_links_table"
+    ]
+  },
+  {
+    "answers": {
+      "How do labs relate to the main move library?": "Labs reference moves from moves_table but track their own entries in lab_entries_table",
+      "What is a lab?": "A curated cluster of moves for focused practice sprints with session logging"
+    },
+    "cluster": "Tabs",
+    "controlledBy": [],
+    "dependsOn": [
+      "Lab"
+    ],
+    "emptyState": "No labs yet — create one to start focused practice",
+    "failureModes": [],
+    "kind": "screen",
+    "modal": false,
+    "name": "Breakdex::Screens::Tabs::LabScreen",
+    "owns": [
+      "labs_table",
+      "lab_moves_table",
+      "lab_entries_table"
+    ],
+    "purpose": "Sprint-based practice lab — curated move clusters with focused session logging",
+    "reads": [
+      "labs_table",
+      "lab_moves_table",
+      "lab_entries_table",
+      "moves_table"
+    ],
+    "readsFrom": [
+      "labs_table",
+      "lab_moves_table",
+      "lab_entries_table",
+      "moves_table"
+    ],
+    "routes": [
+      "/lab",
+      "/lab/:id"
+    ],
+    "safeChangeNotes": [],
+    "semantics": "Experimental workspace for deep practice on specific move subsets. Users create labs, add moves, and log practice entries. Sub-route /lab/:id shows detail view.",
+    "sourceLocation": {
+      "file": "lib/breakdex/screens.rb",
+      "lineStart": 106
+    },
+    "status": [
+      "wip"
+    ],
+    "tab": "lab",
+    "writes": [
+      "labs_table",
+      "lab_moves_table",
+      "lab_entries_table"
+    ],
+    "writesTo": [
+      "labs_table",
+      "lab_moves_table",
+      "lab_entries_table"
+    ]
+  },
+  {
+    "answers": {
+      "How are moves and combos separated?": "Segmented control via :segment_moves_combos toggles the arsenal_segment_provider",
+      "How do I switch between list and grid view?": "toggle_view_mode interaction; persisted in SharedPreferences key arsenal_view_mode",
+      "Where is the main move list?": "MoveListScreen at /moves — the :moves tab in bottom nav"
+    },
+    "cluster": "Tabs",
+    "controlledBy": [],
+    "dependsOn": [
+      "MoveLibrary",
+      "VideoService"
+    ],
+    "emptyState": "No moves yet — tap + to add your first move",
+    "errorState": "SliverFillRemaining(Center(Text('Error: $e')))",
+    "failureModes": [],
+    "interactions": [
+      "search",
+      "filter_category",
+      "toggle_view_mode",
+      "add_move",
+      "import_from_photos",
+      "segment_moves_combos"
+    ],
+    "kind": "screen",
+    "loadingState": "SliverFillRemaining(Center(CircularProgressIndicator()))",
+    "modal": false,
+    "name": "Breakdex::Screens::Tabs::MoveListScreen",
+    "owns": [],
+    "purpose": "Browsable arsenal of all moves and combos with search, filtering, and view mode toggle",
+    "reads": [
+      "moves_table",
+      "combos_table",
+      "fsrs_cards_table"
+    ],
+    "readsFrom": [
+      "moves_table",
+      "combos_table",
+      "fsrs_cards_table"
+    ],
+    "routes": [
+      "/moves"
+    ],
+    "safeChangeNotes": [],
+    "semantics": "The home screen of the app — the user's complete move library. Supports list and grid layouts persisted via SharedPreferences (key: arsenal_view_mode). Segmented control switches between moves and combos.",
+    "sourceLocation": {
+      "file": "lib/breakdex/screens.rb",
+      "lineStart": 23
+    },
+    "states": {
+      "hasSearchNoResults": {
+        "message": "No moves match your search",
+        "shows": "empty_variant"
+      }
+    },
+    "tab": "moves",
+    "viewModes": [
+      "list",
+      "grid"
+    ],
+    "writes": []
+  },
+  {
+    "answers": {
+      "What data feeds the stats screen?": "Reviews, FSRS card states, moves count, and achievements — all read-only",
+      "Where do I see my learning stats?": "StatsScreen at /progress — the :progress tab in bottom nav"
+    },
+    "cluster": "Tabs",
+    "controlledBy": [],
+    "dependsOn": [
+      "ProgressDashboard"
+    ],
+    "emptyState": "Start reviewing to see your progress",
+    "failureModes": [],
+    "kind": "screen",
+    "modal": false,
+    "name": "Breakdex::Screens::Tabs::StatsScreen",
+    "owns": [],
+    "purpose": "Learning analytics dashboard — retention curves, card state distribution, activity timeline",
+    "reads": [
+      "reviews_table",
+      "fsrs_cards_table",
+      "moves_table",
+      "achievements_table"
+    ],
+    "readsFrom": [
+      "reviews_table",
+      "fsrs_cards_table",
+      "moves_table",
+      "achievements_table"
+    ],
+    "routes": [
+      "/progress"
+    ],
+    "safeChangeNotes": [],
+    "semantics": "Read-only progress view aggregating review history and FSRS card states into visual charts. Shows streaks, achievement badges, and learning velocity.",
+    "sourceLocation": {
+      "file": "lib/breakdex/screens.rb",
+      "lineStart": 85
+    },
+    "status": [
+      "wip"
+    ],
+    "tab": "progress",
+    "writes": []
+  },
+  {
+    "answers": {
+      "how does sync work?": "Two-phase: 1) SyncLog tracks mutations → manifest serialized → uploaded. 2) Binary assets hashed with SHA-256, uploaded to enabled providers. On restore: manifest downloaded → assets pulled on-demand.",
+      "is my data backed up?": "Check AssetManifest.copyCount — 2+ means safely backed up. SyncOperations table shows pending uploads. SyncStatus screen shows progress."
+    },
+    "breaksIf": [
+      "manifest_format_changes",
+      "cloud_provider_api_changes",
+      "content_hash_algorithm_changes",
+      "supabase_migration_fails"
+    ],
+    "cluster": "SyncInfrastructure",
+    "configuredBy": [
+      "network_policy",
+      "background_sync_manager",
+      "sync_connectivity_trigger_provider"
+    ],
+    "controlledBy": [
+      "network_policy",
+      "background_sync_manager",
+      "sync_connectivity_trigger_provider"
+    ],
+    "dependsOn": [
+      "cloud_provider_interface",
+      "asset_hash_service",
+      "manifest_serializer",
+      "supabase_client"
+    ],
+    "failureModes": [
+      "Manifest corruption → requires full re-sync from cloud",
+      "Supabase migration failure → sync writes silently fail"
+    ],
+    "invariants": [
+      {
+        "enforcedBy": "safety_guard",
+        "rule": "Two-copy safety: local delete only permitted when copyCount >= 2"
+      },
+      {
+        "enforcedBy": "sha256_content_hash",
+        "rule": "Content-addressed: same video = same hash = one manifest entry"
+      }
+    ],
+    "kind": "service",
+    "name": "Breakdex::SyncInfrastructure::AssetSyncEngine",
+    "owns": [
+      "moves_table",
+      "combos_table",
+      "reviews_table",
+      "sync_operations_table",
+      "asset_manifest_table",
+      "asset_copies_table"
+    ],
+    "purpose": "Content-addressed multi-provider cloud sync with manifest reconciliation",
+    "reads": [
+      "moves_table",
+      "combos_table",
+      "reviews_table",
+      "sync_log_table",
+      "asset_manifest_table"
+    ],
+    "readsFrom": [
+      "moves_table",
+      "combos_table",
+      "reviews_table",
+      "sync_log_table",
+      "asset_manifest_table"
+    ],
+    "safeChangeNotes": [
+      "Add new fields to manifest — backward compatible if old fields preserved"
+    ],
+    "semantics": "The backup layer — SHA-256 hashes every video, deduplicates, and distributes copies across iCloud, Google Drive, and Supabase. Two-phase: manifest (metadata) syncs first, then binary assets. Two-copy safety: won't delete local until 2+ verified remote copies exist.",
+    "sourceLocation": {
+      "file": "lib/breakdex/architecture.rb",
+      "lineStart": 310
+    },
+    "states": {
+      "noProviders": {
+        "message": "No cloud providers configured — enable iCloud or Google Drive in Settings",
+        "shows": "sync_onboarding"
+      },
+      "offline": {
+        "message": "Changes queued locally — sync resumes when connectivity returns",
+        "shows": "queued_operations"
+      }
+    },
+    "validatedBy": [
+      "asset_hash_service_test",
+      "integrity_verifier_test",
+      "manifest_serializer_test",
+      "network_policy_test",
+      "safety_guard_test",
+      "tombstone_cleaner_test"
+    ],
+    "writes": [
+      "moves_table",
+      "combos_table",
+      "reviews_table",
+      "sync_operations_table",
+      "asset_manifest_table",
+      "asset_copies_table"
+    ],
+    "writesTo": [
+      "moves_table",
+      "combos_table",
+      "reviews_table",
+      "sync_operations_table",
+      "asset_manifest_table",
+      "asset_copies_table"
+    ]
+  },
+  {
+    "breaksIf": [
+      "photos_framework_api_changes",
+      "album_plugin_channel_mismatch"
+    ],
+    "cluster": "SyncInfrastructure",
+    "controlledBy": [],
+    "dependsOn": [
+      "video_album_plugin"
+    ],
+    "failureModes": [
+      "Album orphaned if app uninstalled — videos remain in Photos.app"
+    ],
+    "file": "ios/Runner/VideoAlbumPlugin.swift",
+    "kind": "service",
+    "language": "swift",
+    "name": "Breakdex::SyncInfrastructure::ManagedAlbum",
+    "owns": [
+      "moves_table"
+    ],
+    "platform": "ios",
+    "purpose": "iOS Photos.app album lifecycle for video assets",
+    "reads": [
+      "moves_table"
+    ],
+    "readsFrom": [
+      "moves_table"
+    ],
+    "safeChangeNotes": [],
+    "sourceLocation": {
+      "file": "lib/breakdex/architecture.rb",
+      "lineStart": 361
+    },
+    "touches": [
+      "ios_photos_app"
+    ],
+    "writes": [
+      "moves_table"
+    ],
+    "writesTo": [
+      "moves_table"
+    ]
+  }
+]

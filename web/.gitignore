@@ -2,10 +2,10 @@ node_modules/
 build/
 .svelte-kit/
 .vercel/
-src/lib/data/*.json
 !src/lib/data/index.ts
 !src/lib/data/openspec-changes.json
 .DS_Store
 *.local
 .env
 .env.*
+.vercel
